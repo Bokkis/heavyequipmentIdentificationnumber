@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yuval Trucking – Equipment TPI Uploads</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --surface: #ffffff; --text: #1d2330; --muted: #6b7385;
+    --border: #dde1e9; --accent: #1f5fbf; --accent-soft: #e7f0fc;
+    --danger: #b3261e; --ok: #1b7f4b; --warn: #9a6400;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13161c; --surface: #1c2029; --text: #e6e9ef; --muted: #9aa3b5;
+      --border: #2e3440; --accent: #6aa3ff; --accent-soft: #1d2a40;
+      --danger: #ff8a80; --ok: #6fd39a; --warn: #f0b75a;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #13161c; --surface: #1c2029; --text: #e6e9ef; --muted: #9aa3b5;
+    --border: #2e3440; --accent: #6aa3ff; --accent-soft: #1d2a40;
+    --danger: #ff8a80; --ok: #6fd39a; --warn: #f0b75a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px); }
+  header { max-width: 1200px; margin: 0 auto; padding: 20px 0 8px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 0.9rem; }
+  .toolbar { max-width: 1200px; margin: 12px auto; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toolbar input[type="search"], .toolbar select {
+    flex: 1 1 200px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: 0.95rem; }
+  .stats { color: var(--muted); font-size: 0.9rem; }
+  .grid { max-width: 1200px; margin: 0 auto; display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card.archived { opacity: 0.7; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .uid { font-weight: 700; font-size: 1rem; }
+  .badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .badge.none { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .badge.archived { background: transparent; color: var(--warn); border: 1px solid var(--warn); }
+  .badge.deployed { background: var(--ok); color: #fff; }
+  .badge.available { background: transparent; color: var(--ok); border: 1px solid var(--ok); }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 0.85rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; word-break: break-all; }
+  label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; }
+  input.txt, .field input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--text); font-size: 0.9rem; }
+  .upload { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; font-size: 0.85rem; }
+  .upload input[type="file"] { width: 100%; font-size: 0.85rem; color: var(--text); }
+  .file-info { font-size: 0.85rem; word-break: break-all; }
+  .file-info .name { font-weight: 600; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .msg { font-size: 0.82rem; min-height: 1em; }
+  .msg.err { color: var(--danger); }
+  .msg.ok { color: var(--ok); }
+  .section-title { max-width: 1200px; margin: 26px auto 10px; font-size: 1rem; color: var(--muted); }
+  .empty { max-width: 1200px; margin: 20px auto; color: var(--muted); text-align: center; }
+  dialog { width: min(520px, 92vw); border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface); color: var(--text); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,0.45); }
+  dialog h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .req::after { content: " *"; color: var(--danger); }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Yuval Trucking – Heavy Equipment TPI Uploads</h1>
+    <div class="sub">Add, edit, and archive equipment. Upload one file per unit, saved under the TPI name. Nothing is permanently deleted.</div>
+  </div>
+  <button class="primary" onclick="openForm(null)">+ Add equipment</button>
+</header>
+
+<div class="toolbar">
+  <input type="search" id="search" placeholder="Search by ID, model, brand, serial, PIN, TPI name…">
+  <select id="typeFilter"><option value="">All equipment types</option></select>
+  <select id="statusFilter">
+    <option value="all">All status</option>
+    <option value="uploaded">Has file</option>
+    <option value="missing">No file yet</option>
+    <option value="available">Available</option>
+    <option value="deployed">Deployed</option>
+    <option value="archived">Archived units</option>
+  </select>
+  <span class="stats" id="stats"></span>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="section-title" id="archiveTitle" hidden>Archived units (restorable)</div>
+  <div class="grid" id="archiveGrid"></div>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dlgTitle">Add equipment</h2>
+  <div class="form-grid">
+    <div><label class="req" for="f-id">Equipment ID</label><input class="txt" id="f-id" placeholder="e.g. HE-0019"></div>
+    <div><label class="req" for="f-type">Type</label><input class="txt" id="f-type" list="typeList" placeholder="e.g. Bulldozer"><datalist id="typeList"></datalist></div>
+    <div><label class="req" for="f-brand">Brand</label><input class="txt" id="f-brand"></div>
+    <div><label class="req" for="f-model">Model</label><input class="txt" id="f-model"></div>
+    <div class="full"><label for="f-serial">Serial number</label><input class="txt" id="f-serial"></div>
+    <div class="full"><label for="f-pin">PIN number</label><input class="txt" id="f-pin"></div>
+    <div class="full"><label for="f-engine">Engine number</label><input class="txt" id="f-engine"></div>
+  </div>
+  <div class="msg err" id="f-msg"></div>
+  <div class="dlg-actions">
+    <button onclick="closeForm()">Cancel</button>
+    <button class="primary" onclick="submitForm()">Save</button>
+  </div>
+</dialog>
+
+<script>
+const SEED = [
+  { id: "HE-0001", type: "Hydraulic Excavator", model: "XE215C", serial: "", brand: "XCMG", pin: "XUGW215BCSKA10190", engine: "" },
+  { id: "HE-0002", type: "Hydraulic Excavator", model: "XE215G", serial: "", brand: "XCMG", pin: "XUGC215LVSKA01275", engine: "" },
+  { id: "HE-0003", type: "Hydraulic Excavator", model: "XE215C", serial: "", brand: "XCMG", pin: "XUGD215BCKKA01733", engine: "" },
+  { id: "BD-0001", type: "Bulldozer", model: "SD22", serial: "", brand: "SHANTUI", pin: "CHSD22AAHJ10", engine: "" },
+  { id: "BD-0002", type: "Bulldozer", model: "SD22", serial: "", brand: "SHANTUI", pin: "CHSD22AAJH1019002", engine: "" },
+  { id: "BD-0003", type: "Bulldozer", model: "SD16", serial: "", brand: "SHANTUI", pin: "SD16AA124527", engine: "" },
+  { id: "BD-0004", type: "Bulldozer", model: "SD16", serial: "AT129225", brand: "SHANTUI", pin: "", engine: "1212H042532" },
+  { id: "BD-0005", type: "Bulldozer", model: "SD16", serial: "", brand: "SHANTUI", pin: "", engine: "1633-612600110435" },
+  { id: "HE-0004", type: "Hydraulic Excavator", model: "ZE215E", serial: "", brand: "ZOOMLION", pin: "ZMTZE016HL0001011", engine: "" },
+  { id: "HE-0005", type: "Hydraulic Excavator", model: "XE155DK", serial: "", brand: "XCMG", pin: "XUGC1551ARKA03189", engine: "" },
+  { id: "HE-0006", type: "Hydraulic Excavator", model: "CDM6235", serial: "", brand: "LONKING", pin: "Partially scratched; visible: ...235CD0006138", engine: "" },
+  { id: "RR-0001", type: "Roller", model: "CLG614", serial: "CR017020", brand: "LIUGONG", pin: "", engine: "" },
+  { id: "RR-0002", type: "Vibratory Roller", model: "CDM510B", serial: "SLD510BUNA922025 or SLD510BINA922025 (partially worn)", brand: "LONKING", pin: "", engine: "BB7F2N30059" },
+  { id: "HE-0007", type: "Hydraulic Excavator", model: "XE60DA", serial: "", brand: "XCMG", pin: "", engine: "G2769A" },
+  { id: "HE-0008", type: "Hydraulic Excavator", model: "XE60DA", serial: "", brand: "XCMG", pin: "XuGA0601xLKA03592", engine: "H262538A" },
+  { id: "HE-0009", type: "Hydraulic Excavator", model: "XE60DA", serial: "", brand: "XCMG", pin: "XUGA0601XLKA03588", engine: "H262534A" },
+  { id: "HE-0010", type: "Hydraulic Excavator", model: "XE60DA", serial: "", brand: "XCMG", pin: "", engine: "H262529A" },
+  { id: "HE-0011", type: "Hydraulic Excavator", model: "XE215C", serial: "", brand: "XCMG", pin: "XUGB215BEMKA03586", engine: "" },
+  { id: "HE-0012", type: "Hydraulic Excavator", model: "XE215C", serial: "", brand: "XCMG", pin: "XUGB215BCKKA01519", engine: "" },
+  { id: "HE-0013", type: "Hydraulic Excavator", model: "CDM6235", serial: "", brand: "LONKING", pin: "LSW0240DKF005628", engine: "" },
+  { id: "HE-0014", type: "Hydraulic Excavator", model: "CDM6225", serial: "", brand: "LONKING", pin: "LSW00225JL0009958", engine: "" },
+  { id: "HE-0015", type: "Hydraulic Excavator", model: "CLG922E", serial: "", brand: "LIUGONG", pin: "CLG922EZLNE707805", engine: "" },
+  { id: "HE-0016", type: "Hydraulic Excavator", model: "CDM6225", serial: "", brand: "LONKING", pin: "LSW00225VM0051308", engine: "" },
+  { id: "HE-0017", type: "Hydraulic Excavator", model: "ZE215E", serial: "", brand: "ZOOMLION", pin: "ZMEZE117EN0000234", engine: "" },
+  { id: "HE-0018", type: "Hydraulic Excavator", model: "SWE210", serial: "", brand: "SANWARD", pin: "LSW00225JL0009958", engine: "" }
+];
+const FIELDS = ["type", "model", "brand", "serial", "pin", "engine"];
+
+/* ---------- Storage (IndexedDB, per viewer) ---------- */
+const DB_NAME = "yuval-tpi", STORE = "records";
+let db = null;
+let records = {}; // id -> record: equipment fields + optional file fields
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: "id" });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbAll() {
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(STORE).objectStore(STORE).getAll();
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+function dbPut(rec) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(rec);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function persist(rec) {
+  records[rec.id] = rec;
+  if (db) await dbPut(rec);
+}
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeName = s => s.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").slice(0, 120);
+const extOf = name => { const m = /\.([A-Za-z0-9]+)$/.exec(name || ""); return m ? "." + m[1].toLowerCase() : ""; };
+const nowIso = () => new Date().toISOString();
+const dl = (k, v) => (v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "");
+const allRecs = () => Object.values(records).sort((a, b) => a.id.localeCompare(b.id));
+function setMsg(id, text, kind) {
+  const el = document.getElementById("msg-" + id);
+  if (el) { el.textContent = text; el.className = "msg " + (kind || ""); }
+}
+
+/* ---------- File actions ---------- */
+async function uploadFile(id, file) {
+  const rec = records[id];
+  const tpi = (document.getElementById("tpi-" + id).value || "").trim();
+  if (!tpi) { setMsg(id, "Enter the TPI name first, then choose the file.", "err"); return; }
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { setMsg(id, "File is larger than 20 MB.", "err"); return; }
+  rec.tpi = tpi;
+  rec.fileName = safeName(tpi) + extOf(file.name);
+  rec.mime = file.type || "application/octet-stream";
+  rec.blob = file;
+  rec.fileArchived = false;
+  rec.updated = nowIso();
+  await persist(rec);
+  render();
+  setMsg(id, "Saved as " + rec.fileName, "ok");
+}
+
+async function saveTpiName(id) {
+  const rec = records[id];
+  const tpi = (document.getElementById("tpi-" + id).value || "").trim();
+  if (!tpi || tpi === rec.tpi) return;
+  rec.tpi = tpi;
+  if (rec.blob) rec.fileName = safeName(tpi) + extOf(rec.fileName);
+  rec.updated = nowIso();
+  await persist(rec);
+  render();
+}
+
+async function setFileArchived(id, flag) {
+  const rec = records[id];
+  rec.fileArchived = flag; // soft delete: file is kept
+  rec.updated = nowIso();
+  await persist(rec);
+  render();
+}
+
+function openFile(id) {
+  const rec = records[id];
+  if (!rec || !rec.blob) return;
+  const url = URL.createObjectURL(new Blob([rec.blob], { type: rec.mime }));
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ---------- Equipment CRUD ---------- */
+let editingId = null;
+
+function openForm(id) {
+  editingId = id;
+  const rec = id ? records[id] : {};
+  document.getElementById("dlgTitle").textContent = id ? "Edit " + id : "Add equipment";
+  document.getElementById("f-id").value = id || "";
+  document.getElementById("f-id").readOnly = !!id;
+  FIELDS.forEach(f => document.getElementById("f-" + f).value = rec[f] || "");
+  document.getElementById("f-msg").textContent = "";
+  document.getElementById("typeList").innerHTML = [...new Set(allRecs().map(r => r.type).filter(Boolean))]
+    .sort().map(t => `<option value="${esc(t)}">`).join("");
+  document.getElementById("dlg").showModal();
+  document.getElementById(id ? "f-type" : "f-id").focus();
+}
+
+function closeForm() { document.getElementById("dlg").close(); }
+
+async function submitForm() {
+  const err = document.getElementById("f-msg");
+  const id = document.getElementById("f-id").value.trim().toUpperCase();
+  const data = {};
+  FIELDS.forEach(f => data[f] = document.getElementById("f-" + f).value.trim());
+
+  if (!id) return err.textContent = "Equipment ID is required.";
+  if (/\s/.test(id)) return err.textContent = "Equipment ID cannot contain spaces.";
+  if (!editingId && records[id]) return err.textContent = `ID ${id} already exists.`;
+  if (!data.type || !data.brand || !data.model) return err.textContent = "Type, brand, and model are required.";
+
+  const base = editingId ? records[editingId] : { id, archived: false, fileArchived: false };
+  const rec = { ...base, ...data, id, updated: nowIso() };
+  await persist(rec);
+  closeForm();
+  render();
+}
+
+async function setDeployment(id, deployed) {
+  const rec = records[id];
+  rec.deployed = deployed;
+  if (deployed) {
+    rec.deployedTo = (document.getElementById("site-" + id)?.value || "").trim();
+    rec.deployedAt = nowIso();
+  }
+  rec.updated = nowIso();
+  await persist(rec);
+  render();
+}
+
+async function setUnitArchived(id, flag) {
+  const rec = records[id];
+  rec.archived = flag; // soft delete: unit and its file are kept
+  rec.updated = nowIso();
+  await persist(rec);
+  render();
+}
+
+/* ---------- Rendering ---------- */
+function cardHTML(rec) {
+  const archived = !!rec.archived;
+  const hasFile = !!rec.blob && !rec.fileArchived;
+  const statusBadge = archived ? "" : rec.deployed
+    ? `<span class="badge deployed">Deployed${rec.deployedTo ? ": " + esc(rec.deployedTo) : ""}</span>`
+    : `<span class="badge available">Available</span>`;
+  const badge = archived ? `<span class="badge archived">Archived</span>`
+    : hasFile ? `<span class="badge">File saved</span>`
+    : `<span class="badge none">No file</span>`;
+
+  const fileBlock = rec.blob
+    ? (rec.fileArchived
+        ? `<div class="file-info sub">File archived: ${esc(rec.fileName)}</div>`
+        : `<div class="file-info"><span class="name">${esc(rec.fileName)}</span><br>
+           <span class="sub">Updated ${new Date(rec.updated).toLocaleString()}</span></div>`)
+    : `<div class="file-info sub">No file uploaded yet.</div>`;
+
+  const fileActions = rec.blob
+    ? (rec.fileArchived
+        ? `<button onclick="setFileArchived('${rec.id}', false)">Restore file</button>`
+        : `<button onclick="openFile('${rec.id}')">View file</button>
+           <button class="danger" onclick="setFileArchived('${rec.id}', true)">Archive file</button>`)
+    : "";
+
+  const unitActions = archived
+    ? `<button class="primary" onclick="setUnitArchived('${rec.id}', false)">Restore unit</button>`
+    : `${rec.deployed
+        ? `<button class="primary" onclick="setDeployment('${rec.id}', false)">Mark available (pulled out)</button>`
+        : `<button class="primary" onclick="setDeployment('${rec.id}', true)">Deploy</button>`}
+       <button onclick="openForm('${rec.id}')">Edit</button>
+       <button class="danger" onclick="setUnitArchived('${rec.id}', true)">Archive unit</button>`;
+
+  return `
+  <div class="card ${archived ? "archived" : ""}">
+    <div class="card-head"><span class="uid">${esc(rec.id)}</span><span>${statusBadge} ${badge}</span></div>
+    <dl>
+      ${dl("Type", rec.type)}${dl("Model", rec.model)}${dl("Brand", rec.brand)}
+      ${dl("Serial", rec.serial)}${dl("PIN", rec.pin)}${dl("Engine", rec.engine)}
+      ${dl("Deployed since", rec.deployed && rec.deployedAt ? new Date(rec.deployedAt).toLocaleDateString() : "")}
+    </dl>
+    <div class="field">
+      <label for="tpi-${rec.id}">TPI name (used as the file name)</label>
+      <input id="tpi-${rec.id}" value="${esc(rec.tpi || "")}" placeholder="e.g. TPI-HE-0001-2026"
+        onchange="saveTpiName('${rec.id}')" ${archived ? "disabled" : ""}>
+    </div>
+    ${archived ? "" : `
+    <div class="upload">
+      <label for="file-${rec.id}">Upload equipment page file (PDF, image, or doc, up to 20 MB)</label>
+      <input type="file" id="file-${rec.id}" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx"
+        onchange="uploadFile('${rec.id}', this.files[0]); this.value='';">
+    </div>`}
+    ${fileBlock}
+    ${archived || rec.deployed ? "" : `<div class="field"><label for="site-${rec.id}">Deploy to (site / job)</label><input id="site-${rec.id}" placeholder="e.g. Bugallon job site"></div>`}
+    <div class="msg" id="msg-${rec.id}"></div>
+    <div class="actions">${fileActions}${unitActions}</div>
+  </div>`;
+}
+
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const type = document.getElementById("typeFilter").value;
+  const status = document.getElementById("statusFilter").value;
+
+  const matches = rec => {
+    const hay = [rec.id, rec.type, rec.model, rec.brand, rec.serial, rec.pin, rec.engine, rec.tpi, rec.fileName]
+      .join(" ").toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (type && rec.type !== type) return false;
+    const hasFile = !!rec.blob && !rec.fileArchived;
+    if (status === "uploaded" && !hasFile) return false;
+    if (status === "missing" && hasFile) return false;
+    if (status === "available" && (rec.archived || rec.deployed)) return false;
+    if (status === "deployed" && (rec.archived || !rec.deployed)) return false;
+    if (status === "archived" && !rec.archived) return false;
+    return true;
+  };
+
+  const all = allRecs();
+  const active = all.filter(r => !r.archived && matches(r));
+  const archived = all.filter(r => r.archived && matches(r));
+
+  document.getElementById("grid").innerHTML = active.map(cardHTML).join("") ||
+    `<div class="empty">No equipment matches the current filters.</div>`;
+  document.getElementById("archiveGrid").innerHTML = archived.map(cardHTML).join("");
+  document.getElementById("archiveTitle").hidden = archived.length === 0;
+
+  // Refresh type filter options, keeping the current selection
+  const sel = document.getElementById("typeFilter");
+  const types = [...new Set(all.map(r => r.type).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="">All equipment types</option>` +
+    types.map(t => `<option value="${esc(t)}"${t === type ? " selected" : ""}>${esc(t)}</option>`).join("");
+
+  const activeAll = all.filter(r => !r.archived);
+  const withFile = activeAll.filter(r => r.blob && !r.fileArchived).length;
+  const arch = all.length - activeAll.length;
+  document.getElementById("stats").textContent =
+    `${activeAll.length} active · ${activeAll.filter(r => r.deployed).length} deployed · ${activeAll.filter(r => !r.deployed).length} available · ${withFile} with files · ${arch} archived`;
+}
+
+/* ---------- Init ---------- */
+(async function init() {
+  ["search"].forEach(id => document.getElementById(id).addEventListener("input", render));
+  ["typeFilter", "statusFilter"].forEach(id => document.getElementById(id).addEventListener("change", render));
+  document.getElementById("f-id").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
+
+  try {
+    db = await openDB();
+    (await dbAll()).forEach(r => records[r.id] = r);
+  } catch (e) {
+    console.error("Storage unavailable; changes will last only for this session.", e);
+    db = null;
+  }
+
+  // Seed the original units once; existing records are never overwritten
+  for (const s of SEED) {
+    if (!records[s.id]) await persist({ ...s, archived: false, fileArchived: false, updated: nowIso() });
+  }
+  render();
+})();
+</script>
+</body>
+</html>
