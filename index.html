@@ -52,6 +52,13 @@
   .form-grid .full { grid-column:1/-1; }
   .req::after { content:" *"; color:var(--danger); }
   .dlg-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  [hidden] { display:none !important; }
+  .tablewrap { max-width:1200px; margin:0 auto; overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  .tablewrap table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  .tablewrap th, .tablewrap td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; white-space:nowrap; }
+  .tablewrap th { background:var(--accent-soft); color:var(--accent); }
+  .tablewrap tr.archived { opacity:.6; }
+  .tablewrap td.acts button { padding:4px 8px; font-size:.78rem; margin-right:4px; }
 </style>
 </head>
 <body>
@@ -73,6 +80,7 @@
       <div class="sub">Naka-save sa Supabase. Isang TPI file bawat unit, pinapangalanan ayon sa TPI name.</div>
     </div>
     <div class="row">
+      <button id="viewBtn">Table view</button>
       <button class="primary" data-act="add">+ Add equipment</button>
       <button id="logoutBtn">Logout</button>
     </div>
@@ -93,6 +101,7 @@
   </div>
 
   <main>
+    <div class="tablewrap" id="tableWrap" hidden></div>
     <div class="grid" id="grid"></div>
     <div class="section-title" id="archiveTitle" hidden>Archived units (restorable)</div>
     <div class="grid" id="archiveGrid"></div>
@@ -166,6 +175,7 @@ if (SUPABASE_URL.includes("YOUR-PROJECT")) {
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let units = new Map();   // id -> equipment row + .file (equipment_files row or null)
 let editingId = null;
+let view = "cards"; // "cards" or "table"
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -269,7 +279,6 @@ async function uploadFile(id, file) {
   const tpi = $("tpi-" + id).value.trim();
   if (!tpi) return note(id, "Ilagay muna ang TPI name bago pumili ng file.", "err");
   if (!file) return;
-  if (file.size > MAX_MB * 1024 * 1024) return note(id, `Lampas ${MAX_MB} MB ang file.`, "err");
 
   const fileName = safeName(tpi) + extOf(file.name);
   const path = `${id}/${fileName}`;
@@ -373,7 +382,7 @@ function cardHTML(u) {
     </div>
     ${u.archived ? "" : `
     <div class="upload">
-      <label for="file-${u.id}">Upload TPI file (PDF, image, doc; max ${MAX_MB} MB)</label>
+      <label for="file-${u.id}">Upload TPI file (PDF, image, doc)</label>
       <input type="file" id="file-${u.id}" data-id="${u.id}"
         accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
     </div>`}
@@ -381,6 +390,32 @@ function cardHTML(u) {
     <div class="msg" id="msg-${u.id}"></div>
     <div class="actions">${fileActs}${unitActs}</div>
   </div>`;
+}
+
+function tableHTML(list) {
+  if (!list.length) return `<div class="empty">Walang tumutugma sa filter.</div>`;
+  const rows = list.map(u => {
+    const f = u.file;
+    const fileCell = !f ? `<span class="badge none">No file</span>`
+      : f.archived ? `<span class="badge archived">Archived</span>`
+      : `<span class="badge">${esc(f.file_name)}</span>`;
+    const status = u.archived ? `<span class="badge archived">Unit archived</span>`
+      : u.deployed ? `<span class="badge deployed">Deployed${u.deployed_to ? ": " + esc(u.deployed_to) : ""}</span>`
+      : `<span class="badge available">Available</span>`;
+    const acts = f && !f.archived
+      ? `<button data-act="view" data-id="${u.id}">View</button><button data-act="download" data-id="${u.id}">Download</button>`
+      : "";
+    return `<tr class="${u.archived ? "archived" : ""}">
+      <td><b>${esc(u.id)}</b></td><td>${esc(u.type)}</td><td>${esc(u.brand)} ${esc(u.model)}</td>
+      <td>${esc(u.serial)}</td><td>${esc(u.pin)}</td><td>${esc(u.engine)}</td>
+      <td>${status}</td><td>${esc(f?.tpi_name || "")}</td><td>${fileCell}</td><td class="acts">${acts}</td>
+    </tr>`;
+  }).join("");
+  return `<table>
+    <thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>PIN</th><th>Engine</th>
+      <th>Status</th><th>TPI name</th><th>File</th><th>Action</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
 }
 
 function render() {
@@ -405,9 +440,18 @@ function render() {
 
   const active = all.filter(u => !u.archived && matches(u));
   const archived = all.filter(u => u.archived && matches(u));
-  $("grid").innerHTML = active.map(cardHTML).join("") || `<div class="empty">Walang tumutugma sa filter.</div>`;
-  $("archiveGrid").innerHTML = archived.map(cardHTML).join("");
-  $("archiveTitle").hidden = archived.length === 0;
+  const tableMode = view === "table";
+  $("tableWrap").hidden = !tableMode;
+  $("grid").hidden = tableMode;
+  if (tableMode) {
+    $("tableWrap").innerHTML = tableHTML([...active, ...archived]);
+    $("grid").innerHTML = "";
+  } else {
+    $("tableWrap").innerHTML = "";
+    $("grid").innerHTML = active.map(cardHTML).join("") || `<div class="empty">Walang tumutugma sa filter.</div>`;
+  }
+  $("archiveGrid").innerHTML = tableMode ? "" : archived.map(cardHTML).join("");
+  $("archiveTitle").hidden = tableMode || archived.length === 0;
 
   const types = [...new Set(all.map(u => u.type).filter(Boolean))].sort();
   $("typeFilter").innerHTML = `<option value="">All types</option>` +
@@ -456,6 +500,11 @@ document.addEventListener("change", e => {
 ["search"].forEach(id => $(id).addEventListener("input", render));
 ["typeFilter", "statusFilter"].forEach(id => $(id).addEventListener("change", render));
 $("f-id").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
+$("viewBtn").addEventListener("click", () => {
+  view = view === "cards" ? "table" : "cards";
+  $("viewBtn").textContent = view === "cards" ? "Table view" : "Card view";
+  render();
+});
 
 /* ---------- Start ---------- */
 (async () => {
