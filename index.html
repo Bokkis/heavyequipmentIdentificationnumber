@@ -5,86 +5,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yuval Trucking – Equipment & TPI</title>
 <style>
-  :root { --bg:#f5f6f8; --surface:#fff; --text:#1d2330; --muted:#6b7385; --border:#dde1e9;
-    --accent:#1f5fbf; --accent-soft:#e7f0fc; --danger:#b3261e; --ok:#1b7f4b; --warn:#9a6400; }
+  :root { --bg:#eef1f6; --surface:#ffffff; --text:#152033; --muted:#64708a; --border:#dbe1ec;
+    --accent:#1f5fbf; --accent-2:#0f3d82; --accent-soft:#e6eefb;
+    --ok:#17834d; --ok-soft:#e5f6ec; --danger:#c0392b; --warn:#9a6400; --shadow:0 6px 20px rgba(21,32,51,.08); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#13161c; --surface:#1c2029; --text:#e6e9ef; --muted:#9aa3b5;
-      --border:#2e3440; --accent:#6aa3ff; --accent-soft:#1d2a40; --danger:#ff8a80; --ok:#6fd39a; --warn:#f0b75a; }
+    :root:not([data-theme="light"]) { --bg:#0f1218; --surface:#1a1f2a; --text:#e8ecf3; --muted:#9aa6bd;
+      --border:#2a3242; --accent:#6aa3ff; --accent-2:#2b5fb3; --accent-soft:#1d2a40;
+      --ok:#6fd39a; --ok-soft:#173025; --danger:#ff8a80; --warn:#f0b75a; --shadow:0 6px 20px rgba(0,0,0,.35); }
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:16px; }
-  header { max-width:1200px; margin:0 auto; padding:12px 0; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-end; }
-  h1 { font-size:1.35rem; margin:0 0 4px; }
-  h2 { font-size:1.15rem; margin:0 0 12px; }
-  .sub { color:var(--muted); font-size:.88rem; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .toolbar { max-width:1200px; margin:12px auto; }
-  .toolbar input, .toolbar select, input.txt {
-    padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-size:.93rem; }
-  .toolbar input[type=search] { flex:1 1 220px; }
-  .stats { color:var(--muted); font-size:.88rem; }
-  .grid { max-width:1200px; margin:0 auto; display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); }
-  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
-  .card.archived { opacity:.7; }
-  .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  .uid { font-weight:700; }
-  .badge { font-size:.72rem; padding:3px 8px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap; }
-  .badge.deployed { background:var(--ok); color:#fff; }
-  .badge.available { background:transparent; color:var(--ok); border:1px solid var(--ok); }
-  .badge.archived { background:transparent; color:var(--warn); border:1px solid var(--warn); }
-  .badge.none { background:transparent; color:var(--muted); border:1px solid var(--border); }
-  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:.85rem; }
-  dt { color:var(--muted); } dd { margin:0; word-break:break-all; }
-  .fileline { border:1px dashed var(--border); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size:.88rem; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.4; }
+  .wrap { max-width:1280px; margin:0 auto; padding:16px; }
+  .hero { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border-radius:18px; padding:22px 24px;
+    display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; box-shadow:var(--shadow); }
+  .hero h1 { font-size:1.75rem; margin:0 0 4px; }
+  .hero .sub { color:rgba(255,255,255,.85); font-size:1rem; }
+  .sub { color:var(--muted); font-size:.95rem; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
+  .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+  .stat b { display:block; font-size:2rem; line-height:1.1; }
+  .stat span { color:var(--muted); font-size:1rem; }
+  .toolbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 12px; display:flex; flex-direction:column; gap:10px; }
+  .toolbar input[type=search] { width:100%; padding:13px 16px; border:1px solid var(--border); border-radius:12px;
+    background:var(--surface); color:var(--text); font-size:1.05rem; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { padding:9px 15px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text);
+    font-size:1rem; cursor:pointer; }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip small { opacity:.75; margin-left:4px; }
+  .group { margin:26px 0 12px; display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--border); padding-bottom:8px; }
+  .group h2 { font-size:1.4rem; margin:0; }
+  .group span { color:var(--muted); font-size:1rem; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); }
+  .card { background:var(--surface); border:1px solid var(--border); border-top:6px solid var(--c); border-radius:16px;
+    padding:16px; display:flex; flex-direction:column; gap:12px; box-shadow:var(--shadow); }
+  .card.s-avail { --c:var(--ok); }
+  .card.s-dep { --c:var(--accent); }
+  .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card-id { font-size:2.4rem; font-weight:800; letter-spacing:1px; font-family:ui-monospace,Consolas,"Courier New",monospace; line-height:1; }
+  .card-type { color:var(--muted); text-transform:uppercase; letter-spacing:.8px; font-size:.9rem; font-weight:600; }
+  .card-title { font-size:1.35rem; font-weight:700; margin-top:-6px; }
+  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:1rem; }
+  dt { color:var(--muted); } dd { margin:0; word-break:break-all; font-weight:500; }
+  .thumb { height:190px; border-radius:12px; background:var(--bg); border:1px dashed var(--border); display:flex;
+    align-items:center; justify-content:center; overflow:hidden; cursor:pointer; color:var(--muted); text-align:center; }
+  .thumb iframe { width:100%; height:100%; border:0; background:#fff; pointer-events:none; }
+  .thumb img { max-width:100%; max-height:100%; object-fit:contain; }
+  .thumb.empty { cursor:default; }
+  .file-name { font-size:1rem; font-weight:600; word-break:break-all; color:var(--text); }
   .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  button { border:1px solid var(--border); background:var(--surface); color:var(--text); padding:7px 12px; border-radius:8px; font-size:.85rem; cursor:pointer; }
+  .actions.unit { border-top:1px solid var(--border); padding-top:12px; }
+  .badge { font-size:.9rem; padding:5px 11px; border-radius:999px; white-space:nowrap; font-weight:600; }
+  .badge.available { background:var(--ok-soft); color:var(--ok); }
+  .badge.deployed { background:var(--accent); color:#fff; }
+  button { border:1px solid var(--border); background:var(--surface); color:var(--text); padding:10px 15px; border-radius:10px;
+    font-size:1rem; cursor:pointer; font-weight:500; }
+  button:hover { border-color:var(--accent); }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.danger { color:var(--danger); }
-  button.link { border:none; background:none; color:var(--accent); padding:0; text-decoration:underline; text-align:left; word-break:break-all; font-size:.92rem; }
-  .msg { font-size:.82rem; min-height:1em; }
+  .msg { font-size:.95rem; min-height:1.2em; }
   .msg.err { color:var(--danger); } .msg.ok { color:var(--ok); }
-  .section-title { max-width:1200px; margin:26px auto 10px; color:var(--muted); font-size:1rem; }
-  .empty { max-width:1200px; margin:20px auto; color:var(--muted); text-align:center; }
-  .login { max-width:360px; margin:60px auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
-  .login input { width:100%; margin-bottom:10px; }
-  .tablewrap { max-width:1200px; margin:0 auto; overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
-  .tablewrap table { width:100%; border-collapse:collapse; font-size:.85rem; }
-  .tablewrap th, .tablewrap td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; white-space:nowrap; }
-  .tablewrap th { background:var(--accent-soft); color:var(--accent); }
-  .tablewrap tr.archived { opacity:.6; }
-  .tablewrap td.acts button { padding:4px 8px; font-size:.78rem; }
-  dialog { width:min(520px,92vw); border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); padding:20px; }
-  dialog::backdrop { background:rgba(0,0,0,.45); }
-  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .form-grid .full { grid-column:1/-1; }
-  label { font-size:.8rem; color:var(--muted); display:block; margin-bottom:4px; }
+  .empty-state { padding:40px; color:var(--muted); text-align:center; font-size:1.1rem; }
+  .tablewrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); margin-top:14px; }
+  .tablewrap table { width:100%; border-collapse:collapse; font-size:1.05rem; }
+  .tablewrap th, .tablewrap td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; white-space:nowrap; }
+  .tablewrap th { background:var(--accent-soft); color:var(--accent); font-size:1rem; }
+  .tablewrap td.id { font-family:ui-monospace,Consolas,monospace; font-size:1.3rem; font-weight:800; }
+  .login { max-width:400px; margin:70px auto; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:26px; box-shadow:var(--shadow); }
+  .login input, input.txt { width:100%; padding:12px 14px; margin-bottom:10px; border:1px solid var(--border); border-radius:10px;
+    background:var(--bg); color:var(--text); font-size:1rem; }
+  label { font-size:.95rem; color:var(--muted); display:block; margin-bottom:5px; }
   .req::after { content:" *"; color:var(--danger); }
-  .dlg-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap; }
-  #viewer { width:min(900px,94vw); height:86vh; }
+  dialog { width:min(560px,94vw); border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--text); padding:22px; }
+  dialog::backdrop { background:rgba(10,15,25,.55); }
+  dialog h2 { margin:0 0 14px; font-size:1.4rem; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-grid .full { grid-column:1/-1; }
+  .dlg-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  #viewer { width:min(960px,96vw); height:88vh; }
   #viewer[open] { display:flex; flex-direction:column; }
-  .vhead { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  .vhead h2 { word-break:break-all; font-size:1rem; margin:0; }
-  #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:12px 0; min-height:0; }
-  #viewerBody iframe { width:100%; height:100%; border:0; border-radius:8px; background:#fff; }
+  .vhead { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .vhead h2 { word-break:break-all; font-size:1.15rem; margin:0; }
+  #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:14px 0; min-height:0; background:var(--bg); border-radius:12px; }
+  #viewerBody iframe { width:100%; height:100%; border:0; background:#fff; border-radius:12px; }
   #viewerBody img { max-width:100%; max-height:100%; }
+  @media (max-width:700px) { .stats { grid-template-columns:repeat(2,1fr); } .card-id { font-size:2rem; } }
 </style>
 </head>
 <body>
 
 <div id="login" class="login" hidden>
   <h2>Mag-login</h2>
-  <input class="txt" id="email" type="email" placeholder="Email">
-  <input class="txt" id="password" type="password" placeholder="Password">
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
   <button class="primary" id="loginBtn" style="width:100%">Login</button>
   <div class="msg err" id="loginMsg"></div>
 </div>
 
-<div id="app" hidden>
-  <header>
+<div id="app" class="wrap" hidden>
+  <header class="hero">
     <div>
-      <h1>Yuval Trucking – Heavy Equipment & TPI</h1>
-      <div class="sub">Isang TPI file bawat unit. Makikita ang file sa pamamagitan ng pag-click sa pangalan nito.</div>
+      <h1>Yuval Trucking · Heavy Equipment</h1>
+      <div class="sub">TPI files, deployment status, at mga unit details</div>
     </div>
     <div class="row">
       <button id="viewBtn">Table view</button>
@@ -93,25 +117,18 @@
     </div>
   </header>
 
-  <div class="toolbar row">
-    <input type="search" id="search" placeholder="Search ID, model, brand, serial, PIN, TPI name…">
-    <select id="typeFilter"><option value="">All types</option></select>
-    <select id="statusFilter">
-      <option value="all">All status</option>
-      <option value="available">Available</option>
-      <option value="deployed">Deployed</option>
-      <option value="uploaded">Has file</option>
-      <option value="missing">No file yet</option>
-      <option value="archived">Archived units</option>
-    </select>
-    <span class="stats" id="stats"></span>
+  <div class="stats" id="stats"></div>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Hanapin: ID, model, brand, serial, PIN, file…">
+    <div class="chips" id="typeChips"></div>
+    <div class="chips" id="statusChips"></div>
   </div>
 
+  <div class="sub" id="count" style="margin-bottom:4px"></div>
   <main>
     <div class="tablewrap" id="tableWrap" hidden></div>
-    <div class="grid" id="grid"></div>
-    <div class="section-title" id="archiveTitle" hidden>Archived units (restorable)</div>
-    <div class="grid" id="archiveGrid"></div>
+    <div id="groups"></div>
   </main>
 </div>
 
@@ -135,7 +152,7 @@
   </div>
 </dialog>
 
-<!-- File viewer popup -->
+<!-- File viewer -->
 <dialog id="viewer">
   <div class="vhead">
     <h2 id="viewerTitle"></h2>
@@ -143,8 +160,8 @@
   </div>
   <div id="viewerBody"></div>
   <div class="dlg-actions">
-    <button class="primary" id="printBtn">Print</button>
-    <button id="downloadBtn">Download</button>
+    <button class="primary" id="printBtn">🖨 Print</button>
+    <button id="downloadBtn">⬇ Download</button>
   </div>
 </dialog>
 
@@ -186,10 +203,11 @@ const SEED = [
 ];
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let units = new Map();   // id -> equipment row + .file (equipment_files row or null)
+let units = new Map();          // id -> equipment row + .file
 let editingId = null;
-let view = "cards";      // "cards" or "table"
-let current = null;      // file open in the viewer
+let view = "cards";            // "cards" or "table"
+let current = null;            // file open in the viewer
+const state = { q: "", type: "", status: "all" };
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -199,6 +217,8 @@ const baseName = s => s.replace(/\.[^.]+$/, "");
 const extOf = name => { const m = /\.([A-Za-z0-9]+)$/.exec(name || ""); return m ? "." + m[1].toLowerCase() : ""; };
 const nowIso = () => new Date().toISOString();
 const fmt = iso => iso ? new Date(iso).toLocaleString() : "";
+const isPdf = f => (f.mime || "").includes("pdf") || /\.pdf$/i.test(f.file_name);
+const isImg = f => (f.mime || "").startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(f.file_name);
 function note(id, text, kind = "") {
   const el = document.getElementById("msg-" + id);
   if (el) { el.textContent = text; el.className = "msg " + kind; }
@@ -227,7 +247,7 @@ async function loadAll() {
     sb.from("equipment_files").select("*"),
   ]);
   if (eq.error || files.error) {
-    $("stats").textContent = "Error: " + (eq.error?.message || files.error?.message);
+    $("stats").innerHTML = `<div class="msg err">Error: ${esc(eq.error?.message || files.error?.message)}</div>`;
     return;
   }
   if (eq.data.length === 0) {
@@ -275,12 +295,6 @@ async function submitForm() {
   await loadAll();
 }
 
-async function setUnitArchived(id, flag) {
-  const { error } = await sb.from("equipment").update({ archived: flag, updated_at: nowIso() }).eq("id", id);
-  if (error) return fail(error);
-  await loadAll();
-}
-
 async function setDeployment(id, deployed) {
   const { error } = await sb.from("equipment")
     .update({ deployed, deployed_at: deployed ? nowIso() : null, updated_at: nowIso() }).eq("id", id);
@@ -289,7 +303,7 @@ async function setDeployment(id, deployed) {
 }
 
 /* ---------- TPI file actions ---------- */
-// The file name becomes the TPI name automatically, so nothing needs to be typed first
+// The file name becomes the TPI name automatically
 async function uploadFile(id, file) {
   if (!file) return;
   const tpi = safeName(baseName(file.name)) || id;
@@ -313,7 +327,8 @@ async function uploadFile(id, file) {
   note(id, "Na-save: " + fileName, "ok");
 }
 
-async function setFileArchived(id, flag) {
+// "Remove file" hides the file but keeps it, so it can be restored
+async function setFileRemoved(id, flag) {
   const { error } = await sb.from("equipment_files")
     .update({ archived: flag, updated_at: nowIso() }).eq("equipment_id", id);
   if (error) return fail(error);
@@ -327,25 +342,23 @@ async function openViewer(id) {
   const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(f.storage_path, 3600);
   if (error) return fail(error);
 
-  current = { url: data.signedUrl, name: f.file_name, path: f.storage_path, mime: f.mime || "" };
+  current = { url: data.signedUrl, name: f.file_name, path: f.storage_path };
   $("viewerTitle").textContent = f.file_name;
 
   const body = $("viewerBody");
   body.innerHTML = "";
-  const isPdf = current.mime.includes("pdf") || /\.pdf$/i.test(f.file_name);
-  const isImg = current.mime.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(f.file_name);
-  if (isPdf) {
+  if (isPdf(f)) {
     const frame = document.createElement("iframe");
     frame.id = "viewFrame";
     frame.src = current.url;
     body.appendChild(frame);
-  } else if (isImg) {
+  } else if (isImg(f)) {
     const img = document.createElement("img");
     img.id = "viewImg";
     img.src = current.url;
     body.appendChild(img);
   } else {
-    body.innerHTML = `<div class="sub">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
+    body.innerHTML = `<div class="sub" style="padding:24px">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
   }
   $("viewer").showModal();
 }
@@ -388,125 +401,163 @@ $("downloadBtn").addEventListener("click", async () => {
 });
 
 /* ---------- Rendering ---------- */
+function previewHTML(u) {
+  const f = u.file;
+  if (!f) return `<div class="thumb empty">📂<br>No file uploaded yet</div>`;
+  if (f.archived) return `<div class="thumb empty">🗂<br>File removed<br><small>Puwede mo itong i-restore</small></div>`;
+  return `<div class="thumb" data-act="viewer" data-id="${u.id}" data-thumb="${u.id}"><span class="sub">Loading preview…</span></div>`;
+}
+
 function cardHTML(u) {
   const f = u.file;
   const hasFile = !!f && !f.archived;
-  const statusBadge = u.archived ? "" : u.deployed
-    ? `<span class="badge deployed">Deployed${u.deployed_to ? ": " + esc(u.deployed_to) : ""}</span>`
-    : `<span class="badge available">Available</span>`;
-  const fileBadge = u.archived ? `<span class="badge archived">Archived</span>`
-    : hasFile ? `<span class="badge">File saved</span>`
-    : `<span class="badge none">No file</span>`;
+  const badge = u.deployed
+    ? `<span class="badge deployed">Deployed${u.deployed_to ? " · " + esc(u.deployed_to) : ""}</span>`
+    : `<span class="badge available">● Available</span>`;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
+  const fileName = !f ? "Walang file" : f.archived ? "Removed: " + f.file_name : f.file_name;
 
-  const fileLine = !f ? `<div class="sub">No file uploaded yet.</div>`
-    : f.archived ? `<div class="sub">File removed: ${esc(f.file_name)}</div>`
-    : `<button class="link" data-act="viewer" data-id="${u.id}">📄 ${esc(f.file_name)}</button>
-       <div class="sub">Updated ${fmt(f.updated_at)}</div>`;
+  const fileBtns = hasFile
+    ? `<button data-act="viewer" data-id="${u.id}">👁 View / Print</button>
+       <button data-act="upload" data-id="${u.id}">Change file</button>
+       <button class="danger" data-act="remove-file" data-id="${u.id}">Remove file</button>`
+    : `${f ? `<button data-act="restore-file" data-id="${u.id}">Restore file</button>` : ""}
+       <button class="primary" data-act="upload" data-id="${u.id}">⬆ Upload file</button>`;
 
-  const fileActs = u.archived ? ""
-    : hasFile ? `<button data-act="upload" data-id="${u.id}">Change file</button>
-                 <button class="danger" data-act="remove-file" data-id="${u.id}">Remove file</button>`
-    : f && f.archived ? `<button data-act="restore-file" data-id="${u.id}">Restore file</button>
-                         <button data-act="upload" data-id="${u.id}">Upload file</button>`
-    : `<button class="primary" data-act="upload" data-id="${u.id}">Upload file</button>`;
-
-  const unitActs = u.archived
-    ? `<button class="primary" data-act="restore-unit" data-id="${u.id}">Restore unit</button>`
-    : `${u.deployed
-         ? `<button class="primary" data-act="pull" data-id="${u.id}">Mark available (pulled out)</button>`
-         : `<button class="primary" data-act="deploy" data-id="${u.id}">Deploy</button>`}
-       <button data-act="edit" data-id="${u.id}">Edit</button>
-       <button class="danger" data-act="archive-unit" data-id="${u.id}">Archive unit</button>`;
+  const unitBtns = `${u.deployed
+      ? `<button data-act="pull" data-id="${u.id}">↩ Pulled out</button>`
+      : `<button class="primary" data-act="deploy" data-id="${u.id}">🚜 Deploy</button>`}
+    <button data-act="edit" data-id="${u.id}">✏ Edit</button>`;
 
   return `
-  <div class="card ${u.archived ? "archived" : ""}">
-    <div class="card-head"><span class="uid">${esc(u.id)}</span><span class="row">${statusBadge}${fileBadge}</span></div>
+  <article class="card ${u.deployed ? "s-dep" : "s-avail"}">
+    <div class="card-top">
+      <div class="card-id">${esc(u.id)}</div>
+      ${badge}
+    </div>
+    <div class="card-type">${esc(u.type)}</div>
+    <div class="card-title">${esc(u.brand)} ${esc(u.model)}</div>
     <dl>
-      <dt>Type</dt><dd>${esc(u.type)}</dd>
-      <dt>Model</dt><dd>${esc(u.model)}</dd>
-      <dt>Brand</dt><dd>${esc(u.brand)}</dd>
-      ${u.serial ? `<dt>Serial</dt><dd>${esc(u.serial)}</dd>` : ""}
-      ${u.pin ? `<dt>PIN</dt><dd>${esc(u.pin)}</dd>` : ""}
-      ${u.engine ? `<dt>Engine</dt><dd>${esc(u.engine)}</dd>` : ""}
-      ${u.deployed && u.deployed_at ? `<dt>Deployed since</dt><dd>${fmt(u.deployed_at)}</dd>` : ""}
+      ${row("Serial", u.serial)}${row("PIN", u.pin)}${row("Engine", u.engine)}
+      ${u.deployed && u.deployed_at ? row("Since", fmt(u.deployed_at)) : ""}
     </dl>
-    <div class="fileline">${fileLine}</div>
-    ${u.archived ? "" : `<input type="file" id="file-${u.id}" data-id="${u.id}" hidden
-      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">`}
+    ${previewHTML(u)}
+    <div class="file-name" title="${esc(fileName)}">📄 ${esc(fileName)}</div>
+    <input type="file" id="file-${u.id}" data-id="${u.id}" hidden
+      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
     <div class="msg" id="msg-${u.id}"></div>
-    <div class="actions">${fileActs}${unitActs}</div>
-  </div>`;
+    <div class="actions">${fileBtns}</div>
+    <div class="actions unit">${unitBtns}</div>
+  </article>`;
+}
+
+function groupsHTML(list) {
+  const groups = {};
+  list.forEach(u => (groups[u.type] ||= []).push(u));
+  return Object.keys(groups).sort().map(t => `
+    <section>
+      <div class="group"><h2>${esc(t)}</h2><span>${groups[t].length} unit</span></div>
+      <div class="grid">${groups[t].map(cardHTML).join("")}</div>
+    </section>`).join("");
 }
 
 function tableHTML(list) {
-  if (!list.length) return `<div class="empty">Walang tumutugma sa filter.</div>`;
+  if (!list.length) return `<div class="empty-state">Walang tumutugma sa filter.</div>`;
   const rows = list.map(u => {
     const f = u.file;
     const hasFile = !!f && !f.archived;
-    const fileCell = !f ? `<span class="badge none">No file</span>`
-      : f.archived ? `<span class="badge archived">Removed</span>`
-      : `<button class="link" data-act="viewer" data-id="${u.id}">${esc(f.file_name)}</button>`;
-    const status = u.archived ? `<span class="badge archived">Unit archived</span>`
-      : u.deployed ? `<span class="badge deployed">Deployed${u.deployed_to ? ": " + esc(u.deployed_to) : ""}</span>`
-      : `<span class="badge available">Available</span>`;
-    return `<tr class="${u.archived ? "archived" : ""}">
-      <td><b>${esc(u.id)}</b></td><td>${esc(u.type)}</td><td>${esc(u.brand)} ${esc(u.model)}</td>
+    const fileCell = !f ? `<span class="sub">Walang file</span>`
+      : f.archived ? `<span class="sub">Removed</span>`
+      : `<button data-act="viewer" data-id="${u.id}">📄 ${esc(f.file_name)}</button>`;
+    const status = u.deployed
+      ? `<span class="badge deployed">Deployed${u.deployed_to ? " · " + esc(u.deployed_to) : ""}</span>`
+      : `<span class="badge available">● Available</span>`;
+    return `<tr>
+      <td class="id">${esc(u.id)}</td><td>${esc(u.type)}</td><td>${esc(u.brand)} ${esc(u.model)}</td>
       <td>${esc(u.serial)}</td><td>${esc(u.pin)}</td><td>${esc(u.engine)}</td>
-      <td>${status}</td><td>${fileCell}</td>
-      <td class="acts">${hasFile ? `<button data-act="viewer" data-id="${u.id}">Open</button>` : ""}</td>
-    </tr>`;
+      <td>${status}</td><td>${fileCell}</td></tr>`;
   }).join("");
   return `<table>
-    <thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>PIN</th><th>Engine</th>
-      <th>Status</th><th>TPI file</th><th>Action</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
+    <thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>PIN</th><th>Engine</th><th>Status</th><th>TPI file</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+
+function renderStats(all) {
+  const dep = all.filter(u => u.deployed).length;
+  const withFile = all.filter(u => u.file && !u.file.archived).length;
+  const stats = [["Total units", all.length], ["Available", all.length - dep], ["Deployed", dep], ["May file", withFile]];
+  $("stats").innerHTML = stats.map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+
+function renderChips(all) {
+  const types = [...new Set(all.map(u => u.type).filter(Boolean))].sort();
+  const chip = (label, count, on, attrs) =>
+    `<button class="chip ${on ? "on" : ""}" ${attrs}>${esc(label)}<small>${count}</small></button>`;
+  $("typeChips").innerHTML = chip("Lahat ng type", all.length, !state.type, `data-act="type" data-val=""`) +
+    types.map(t => chip(t, all.filter(u => u.type === t).length, state.type === t, `data-act="type" data-val="${esc(t)}"`)).join("");
+
+  const statuses = [["all", "Lahat"], ["available", "Available"], ["deployed", "Deployed"], ["has-file", "May file"], ["no-file", "Walang file"]];
+  $("statusChips").innerHTML = statuses.map(([v, l]) =>
+    chip(l, "", state.status === v, `data-act="status" data-val="${v}"`)).join("");
+}
+
+async function loadThumbs() {
+  const els = [...document.querySelectorAll("[data-thumb]")];
+  await Promise.all(els.map(async el => {
+    const f = units.get(el.dataset.thumb)?.file;
+    if (!f || f.archived) return;
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(f.storage_path, 3600);
+    if (error || !data) { el.textContent = "Preview not available"; return; }
+    el.innerHTML = "";
+    if (isPdf(f)) {
+      const fr = document.createElement("iframe");
+      fr.src = data.signedUrl + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
+      fr.title = f.file_name;
+      el.appendChild(fr);
+    } else if (isImg(f)) {
+      const im = document.createElement("img");
+      im.src = data.signedUrl;
+      im.alt = f.file_name;
+      el.appendChild(im);
+    } else {
+      el.innerHTML = `<div class="sub">📎 Walang preview para sa file type na ito</div>`;
+    }
+  }));
 }
 
 function render() {
-  const q = $("search").value.trim().toLowerCase();
-  const type = $("typeFilter").value;
-  const status = $("statusFilter").value;
   const all = [...units.values()].sort((a, b) => a.id.localeCompare(b.id));
-
   const matches = u => {
     const hay = [u.id, u.type, u.model, u.brand, u.serial, u.pin, u.engine, u.file?.tpi_name, u.file?.file_name]
       .join(" ").toLowerCase();
-    if (q && !hay.includes(q)) return false;
-    if (type && u.type !== type) return false;
+    if (state.q && !hay.includes(state.q)) return false;
+    if (state.type && u.type !== state.type) return false;
     const hasFile = !!u.file && !u.file.archived;
-    if (status === "available" && (u.archived || u.deployed)) return false;
-    if (status === "deployed" && (u.archived || !u.deployed)) return false;
-    if (status === "uploaded" && !hasFile) return false;
-    if (status === "missing" && hasFile) return false;
-    if (status === "archived" && !u.archived) return false;
+    if (state.status === "available" && u.deployed) return false;
+    if (state.status === "deployed" && !u.deployed) return false;
+    if (state.status === "has-file" && !hasFile) return false;
+    if (state.status === "no-file" && hasFile) return false;
     return true;
   };
+  const list = all.filter(matches);
 
-  const active = all.filter(u => !u.archived && matches(u));
-  const archived = all.filter(u => u.archived && matches(u));
+  renderStats(all);
+  renderChips(all);
 
   const tableMode = view === "table";
   $("tableWrap").hidden = !tableMode;
-  $("grid").hidden = tableMode;
+  $("groups").hidden = tableMode;
   if (tableMode) {
-    $("tableWrap").innerHTML = tableHTML([...active, ...archived]);
-    $("grid").innerHTML = "";
+    $("tableWrap").innerHTML = tableHTML(list);
+    $("groups").innerHTML = "";
   } else {
     $("tableWrap").innerHTML = "";
-    $("grid").innerHTML = active.map(cardHTML).join("") || `<div class="empty">Walang tumutugma sa filter.</div>`;
+    $("groups").innerHTML = list.length
+      ? groupsHTML(list)
+      : `<div class="empty-state">Walang tumutugma sa filter.</div>`;
   }
-  $("archiveGrid").innerHTML = tableMode ? "" : archived.map(cardHTML).join("");
-  $("archiveTitle").hidden = tableMode || archived.length === 0;
-
-  const types = [...new Set(all.map(u => u.type).filter(Boolean))].sort();
-  $("typeFilter").innerHTML = `<option value="">All types</option>` +
-    types.map(t => `<option value="${esc(t)}"${t === type ? " selected" : ""}>${esc(t)}</option>`).join("");
-
-  const act = all.filter(u => !u.archived);
-  $("stats").textContent =
-    `${act.length} active · ${act.filter(u => u.deployed).length} deployed · ${act.filter(u => !u.deployed).length} available · ` +
-    `${act.filter(u => u.file && !u.file.archived).length} with files · ${all.length - act.length} archived`;
+  $("count").textContent = `${list.length} sa ${all.length} na unit`;
+  loadThumbs();
 }
 
 /* ---------- Events ---------- */
@@ -517,18 +568,18 @@ document.addEventListener("click", e => {
     if (e.target.id === "saveBtn") submitForm();
     return;
   }
-  const { act, id } = b.dataset;
+  const { act, id, val } = b.dataset;
   const actions = {
     add: () => openForm(null),
     edit: () => openForm(id),
     deploy: () => setDeployment(id, true),
     pull: () => setDeployment(id, false),
-    "archive-unit": () => setUnitArchived(id, true),
-    "restore-unit": () => setUnitArchived(id, false),
     upload: () => $("file-" + id).click(),
     viewer: () => openViewer(id),
-    "remove-file": () => setFileArchived(id, true),
-    "restore-file": () => setFileArchived(id, false),
+    "remove-file": () => setFileRemoved(id, true),
+    "restore-file": () => setFileRemoved(id, false),
+    type: () => { state.type = val; render(); },
+    status: () => { state.status = val; render(); },
   };
   actions[act]?.();
 });
@@ -542,8 +593,7 @@ document.addEventListener("change", e => {
   }
 });
 
-$("search").addEventListener("input", render);
-["typeFilter", "statusFilter"].forEach(id => $(id).addEventListener("change", render));
+$("search").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
 $("f-id").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
 $("viewBtn").addEventListener("click", () => {
   view = view === "cards" ? "table" : "cards";
