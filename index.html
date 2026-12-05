@@ -3,84 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEMO · Yuval Trucking – Equipment & TPI</title>
+<title>DEMO · Yuval Trucking – Equipment Index</title>
 <style>
-  :root { --bg:#eef1f6; --surface:#ffffff; --text:#152033; --muted:#64708a; --border:#dbe1ec;
-    --accent:#1f5fbf; --accent-2:#0f3d82; --accent-soft:#e6eefb;
-    --ok:#17834d; --ok-soft:#e5f6ec; --danger:#c0392b; --shadow:0 6px 20px rgba(21,32,51,.08); }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg:#0f1218; --surface:#1a1f2a; --text:#e8ecf3; --muted:#9aa6bd;
-      --border:#2a3242; --accent:#6aa3ff; --accent-2:#2b5fb3; --accent-soft:#1d2a40;
-      --ok:#6fd39a; --ok-soft:#173025; --danger:#ff8a80; --shadow:0 6px 20px rgba(0,0,0,.35); }
-  }
+  :root { --orange:#f5a300; --orange-dark:#d98a00; --ink:#1d1f24; --grey:#7d848f; --line:#e3e6eb;
+    --bg:#f3f4f6; --card:#ffffff; --ok:#1e8e4e; --ok-soft:#e6f6ec; --danger:#c0392b; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:16px; line-height:1.4; }
-  .wrap { max-width:1280px; margin:0 auto; padding:16px; }
-  .demo-bar { background:#fff4d6; color:#7a4f00; border-radius:12px; padding:10px 14px; margin-bottom:12px; font-size:.95rem; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
-  .hero { background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border-radius:18px; padding:22px 24px;
-    display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; box-shadow:var(--shadow); }
-  .hero h1 { font-size:1.75rem; margin:0 0 4px; }
-  .hero .sub { color:rgba(255,255,255,.85); font-size:1rem; }
-  .sub { color:var(--muted); font-size:.95rem; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; font-size:16px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:20px; }
+  .demo-bar { background:#fff4d6; color:#6b4a00; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:.95rem;
+    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
+  .page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+  .page-head h1 { font-size:2rem; margin:0; letter-spacing:.3px; }
+  .page-head .sub { color:var(--grey); font-size:1rem; margin-top:4px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:16px 0; }
-  .stat { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; box-shadow:var(--shadow); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--orange); border-radius:6px; padding:14px 16px; }
   .stat b { display:block; font-size:2rem; line-height:1.1; }
-  .stat span { color:var(--muted); font-size:1rem; }
-  .toolbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 12px; display:flex; flex-direction:column; gap:10px; }
-  .toolbar input[type=search] { width:100%; padding:13px 16px; border:1px solid var(--border); border-radius:12px;
-    background:var(--surface); color:var(--text); font-size:1.05rem; }
-  .chips { display:flex; gap:8px; flex-wrap:wrap; }
-  .chip { padding:9px 15px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:1rem; cursor:pointer; }
-  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .chip small { opacity:.75; margin-left:4px; }
+  .stat span { color:var(--grey); font-size:.95rem; font-weight:700; letter-spacing:.3px; }
+  .toolbar { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 0 14px; display:flex; flex-direction:column; gap:12px; }
+  .toolbar input[type=search] { width:100%; padding:13px 16px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); font-size:1.05rem; }
   .filters { display:flex; gap:16px; flex-wrap:wrap; }
-  .filters label { display:flex; flex-direction:column; gap:6px; font-size:.95rem; font-weight:600; color:var(--text); min-width:240px; }
-  select.sel { padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:1.05rem; cursor:pointer; }
-  select.sel:focus { outline:2px solid var(--accent); outline-offset:1px; }
-  .group { margin:26px 0 12px; display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--border); padding-bottom:8px; }
-  .group h2 { font-size:1.4rem; margin:0; }
-  .group span { color:var(--muted); font-size:1rem; }
-  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); }
-  .card { background:var(--surface); border:1px solid var(--border); border-top:6px solid var(--c); border-radius:16px;
-    padding:16px; display:flex; flex-direction:column; gap:12px; box-shadow:var(--shadow); }
-  .card.s-avail { --c:var(--ok); }
-  .card.s-dep { --c:var(--accent); }
-  .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  .card-id { font-size:2.4rem; font-weight:800; letter-spacing:1px; font-family:ui-monospace,Consolas,"Courier New",monospace; line-height:1; }
-  .card-type { color:var(--muted); text-transform:uppercase; letter-spacing:.8px; font-size:.9rem; font-weight:600; }
-  .card-title { font-size:1.35rem; font-weight:700; margin-top:-6px; }
-  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:1rem; }
-  dt { color:var(--muted); } dd { margin:0; word-break:break-all; font-weight:500; }
-  .thumb { height:190px; border-radius:12px; background:var(--bg); border:1px dashed var(--border); display:flex;
-    align-items:center; justify-content:center; overflow:hidden; cursor:pointer; color:var(--muted); text-align:center; }
+  .filters label { display:flex; flex-direction:column; gap:6px; font-size:.9rem; font-weight:700; color:var(--grey); min-width:240px; letter-spacing:.3px; }
+  select.sel { padding:12px 14px; border-radius:6px; border:1px solid var(--line); background:#fff; color:var(--ink); font-size:1.05rem; cursor:pointer; }
+  select.sel:focus { outline:2px solid var(--orange); outline-offset:1px; }
+  .count { color:var(--grey); font-size:.95rem; margin:4px 0 6px; }
+  .group { margin:28px 0 12px; display:flex; align-items:baseline; gap:12px; border-bottom:2px solid var(--orange); padding-bottom:6px; }
+  .group h2 { font-size:1.4rem; margin:0; letter-spacing:.3px; }
+  .group span { color:var(--grey); font-size:1rem; }
+  .grid { display:grid; gap:20px; grid-template-columns:repeat(auto-fill,minmax(480px,1fr)); }
+
+  /* Sheet card – based on the Yuval equipment number sheet */
+  .sheet { background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); display:flex; flex-direction:column; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; padding:18px 22px 10px; border-bottom:4px solid var(--orange); }
+  .brand { font-weight:700; font-size:1.4rem; letter-spacing:.3px; }
+  .subbrand { font-size:.82rem; color:var(--grey); font-weight:700; letter-spacing:.4px; }
+  .head-id { color:var(--orange); font-weight:800; font-size:1.6rem; }
+  .sheet-body { display:grid; grid-template-columns:1fr 240px; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; }
+  .f { padding:16px 22px; border-bottom:1px solid var(--line); border-right:1px solid var(--line); min-height:86px; }
+  .f:nth-child(2n) { border-right:none; }
+  .f:nth-last-child(-n+2) { border-bottom:none; }
+  .f small, .idpanel small { display:block; color:var(--grey); font-size:.78rem; font-weight:700; letter-spacing:.4px; margin-bottom:6px; }
+  .f b { font-size:1.2rem; font-weight:700; word-break:break-word; display:block; }
+  .idpanel { padding:18px 20px; display:flex; flex-direction:column; justify-content:center; gap:10px; border-left:1px solid var(--line); }
+  .idpanel small { margin:0; }
+  .bigid { font-size:2.5rem; font-weight:800; letter-spacing:.5px; line-height:1; color:var(--ink); }
+  .status-pill { align-self:flex-start; padding:6px 12px; border-radius:999px; font-size:.85rem; font-weight:700; letter-spacing:.3px; }
+  .pill-av { background:var(--ok-soft); color:var(--ok); }
+  .pill-dep { background:var(--orange); color:#fff; }
+  .sheet-foot { padding:16px 22px 18px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; background:#fafbfc; }
+  .thumb { height:170px; border-radius:6px; background:#fff; border:1px dashed #cfd4dc; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; color:var(--grey); text-align:center; }
   .thumb iframe { width:100%; height:100%; border:0; background:#fff; pointer-events:none; }
   .thumb img { max-width:100%; max-height:100%; object-fit:contain; }
   .thumb.empty { cursor:default; }
-  .file-name { font-size:1rem; font-weight:600; word-break:break-all; }
+  .file-name { font-size:1rem; font-weight:700; word-break:break-all; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .actions.unit { border-top:1px solid var(--border); padding-top:12px; }
-  .badge { font-size:.9rem; padding:5px 11px; border-radius:999px; white-space:nowrap; font-weight:600; }
-  .badge.available { background:var(--ok-soft); color:var(--ok); }
-  .badge.deployed { background:var(--accent); color:#fff; }
-  button { border:1px solid var(--border); background:var(--surface); color:var(--text); padding:10px 15px; border-radius:10px; font-size:1rem; cursor:pointer; font-weight:500; }
-  button:hover { border-color:var(--accent); }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .actions.unit { padding-top:10px; border-top:1px solid var(--line); }
+
+  button { border:1px solid #cfd4dc; background:#fff; color:var(--ink); padding:10px 15px; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:600; font-family:inherit; }
+  button:hover { border-color:var(--orange); }
+  button.primary { background:var(--orange); border-color:var(--orange); color:#fff; }
+  button.primary:hover { background:var(--orange-dark); border-color:var(--orange-dark); }
   button.danger { color:var(--danger); }
-  .empty-state { padding:40px; color:var(--muted); text-align:center; font-size:1.1rem; }
-  .tablewrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:var(--shadow); margin-top:14px; }
-  .tablewrap table { width:100%; border-collapse:collapse; font-size:1.05rem; }
-  .tablewrap th, .tablewrap td { padding:12px 14px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; white-space:nowrap; }
-  .tablewrap th { background:var(--accent-soft); color:var(--accent); font-size:1rem; }
-  .tablewrap td.id { font-family:ui-monospace,Consolas,monospace; font-size:1.3rem; font-weight:800; }
-  input.txt { width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:1rem; }
-  label { font-size:.95rem; color:var(--muted); display:block; margin-bottom:5px; }
-  .req::after { content:" *"; color:var(--danger); }
   .msg { font-size:.95rem; min-height:1.2em; }
   .msg.err { color:var(--danger); } .msg.ok { color:var(--ok); }
-  dialog { width:min(560px,94vw); border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--text); padding:22px; }
-  dialog::backdrop { background:rgba(10,15,25,.55); }
+  .empty-state { padding:40px; color:var(--grey); text-align:center; font-size:1.1rem; background:#fff; border-radius:6px; }
+
+  .tablewrap { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:6px; margin-top:6px; }
+  .tablewrap table { width:100%; border-collapse:collapse; font-size:1.05rem; }
+  .tablewrap th, .tablewrap td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; }
+  .tablewrap th { background:#fff7e3; color:var(--ink); font-size:.9rem; letter-spacing:.3px; border-bottom:3px solid var(--orange); }
+  .tablewrap td.id { font-weight:800; font-size:1.3rem; color:var(--orange-dark); }
+
+  input.txt { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); font-size:1rem; }
+  label { font-size:.9rem; color:var(--grey); display:block; margin-bottom:5px; font-weight:700; }
+  .req::after { content:" *"; color:var(--danger); }
+  dialog { width:min(560px,94vw); border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); padding:22px; }
+  dialog::backdrop { background:rgba(20,25,35,.45); }
   dialog h2 { margin:0 0 14px; font-size:1.4rem; }
   .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .form-grid .full { grid-column:1/-1; }
@@ -89,23 +89,24 @@
   #viewer[open] { display:flex; flex-direction:column; }
   .vhead { display:flex; justify-content:space-between; align-items:center; gap:12px; }
   .vhead h2 { word-break:break-all; font-size:1.15rem; margin:0; }
-  #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:14px 0; min-height:0; background:var(--bg); border-radius:12px; }
-  #viewerBody iframe { width:100%; height:100%; border:0; background:#fff; border-radius:12px; }
+  #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:14px 0; min-height:0; background:var(--bg); border-radius:6px; }
+  #viewerBody iframe { width:100%; height:100%; border:0; background:#fff; border-radius:6px; }
   #viewerBody img { max-width:100%; max-height:100%; }
-  @media (max-width:700px) { .stats { grid-template-columns:repeat(2,1fr); } .card-id { font-size:2rem; } .form-grid { grid-template-columns:1fr; } }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px) { .sheet-body { grid-template-columns:1fr; } .idpanel { border-left:none; border-top:1px solid var(--line); } .fields { grid-template-columns:1fr; } .f:nth-child(2n) { border-right:none; } .f { border-right:none; } .bigid { font-size:2rem; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="demo-bar">
-    <span>🧪 <b>DEMO</b> · Hindi naka-connect sa Supabase. Ang mga pagbabago ay nasa memory lang at mawawala pag nag-refresh. Ang sample files ay para lang sa preview.</span>
+    <span>🧪 <b>DEMO</b> · Hindi naka-connect sa Supabase. Mawawala ang mga pagbabago pag nag-refresh. Sample files lang ang mga preview.</span>
     <button id="resetBtn">I-reset ang demo</button>
   </div>
 
-  <header class="hero">
+  <header class="page-head">
     <div>
-      <h1>Yuval Trucking · Heavy Equipment</h1>
-      <div class="sub">TPI files, deployment status, at mga unit details</div>
+      <h1>EQUIPMENT INDEX</h1>
+      <div class="sub">Yuval Trucking · Heavy equipment numbers, deployment status, at TPI files</div>
     </div>
     <div class="row">
       <button id="viewBtn">Table view</button>
@@ -127,7 +128,7 @@
     </div>
   </div>
 
-  <div class="sub" id="count" style="margin-bottom:4px"></div>
+  <div class="count" id="count"></div>
   <main>
     <div class="tablewrap" id="tableWrap" hidden></div>
     <div id="groups"></div>
@@ -138,9 +139,9 @@
 <dialog id="dlg">
   <h2 id="dlgTitle">Add equipment</h2>
   <div class="form-grid">
-    <div><label class="req" for="f-id">Equipment ID</label><input class="txt" id="f-id" placeholder="e.g. HE-0019"></div>
-    <div><label class="req" for="f-type">Type</label><input class="txt" id="f-type" list="typeList" placeholder="e.g. Bulldozer"><datalist id="typeList"></datalist></div>
-    <div><label class="req" for="f-brand">Brand</label><input class="txt" id="f-brand"></div>
+    <div><label class="req" for="f-id">Identification number</label><input class="txt" id="f-id" placeholder="e.g. HE-0019"></div>
+    <div><label class="req" for="f-type">Equipment type</label><input class="txt" id="f-type" list="typeList" placeholder="e.g. Bulldozer"><datalist id="typeList"></datalist></div>
+    <div><label class="req" for="f-brand">Brand name</label><input class="txt" id="f-brand"></div>
     <div><label class="req" for="f-model">Model</label><input class="txt" id="f-model"></div>
     <div class="full"><label for="f-serial">Serial number</label><input class="txt" id="f-serial"></div>
     <div class="full"><label for="f-pin">PIN number</label><input class="txt" id="f-pin"></div>
@@ -201,21 +202,21 @@ function sampleSvg(id, type, model, tpi, color) {
     <rect x="30" y="30" width="840" height="540" fill="none" stroke="${color}" stroke-width="6"/>
     <rect x="30" y="30" width="840" height="110" fill="${color}"/>
     <text x="60" y="100" font-family="Arial" font-size="48" font-weight="bold" fill="#fff">TPI · THIRD PARTY INSPECTION</text>
-    <text x="60" y="230" font-family="Arial" font-size="34" fill="#152033">Equipment ID: ${id}</text>
-    <text x="60" y="290" font-family="Arial" font-size="30" fill="#152033">Type: ${type}</text>
-    <text x="60" y="340" font-family="Arial" font-size="30" fill="#152033">Model: ${model}</text>
-    <text x="60" y="390" font-family="Arial" font-size="30" fill="#152033">TPI name: ${tpi}</text>
-    <text x="60" y="470" font-family="Arial" font-size="26" fill="#17834d">✔ Inspected and passed</text>
-    <text x="60" y="520" font-family="Arial" font-size="22" fill="#64708a">Yuval Trucking · Sample document for demo</text>
+    <text x="60" y="230" font-family="Arial" font-size="34" fill="#1d1f24">Equipment ID: ${id}</text>
+    <text x="60" y="290" font-family="Arial" font-size="30" fill="#1d1f24">Type: ${type}</text>
+    <text x="60" y="340" font-family="Arial" font-size="30" fill="#1d1f24">Model: ${model}</text>
+    <text x="60" y="390" font-family="Arial" font-size="30" fill="#1d1f24">TPI name: ${tpi}</text>
+    <text x="60" y="470" font-family="Arial" font-size="26" fill="#1e8e4e">✔ Inspected and passed</text>
+    <text x="60" y="520" font-family="Arial" font-size="22" fill="#7d848f">Yuval Trucking · Sample document for demo</text>
   </svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
 const SAMPLE_FILES = {
-  "HE-0001": { name: "TPI-HE-0001-2026.svg", color: "#1f5fbf" },
-  "BD-0001": { name: "TPI-BD-0001-2026.svg", color: "#9a6400" },
-  "HE-0004": { name: "TPI-HE-0004-2026.svg", color: "#17834d" },
-  "RR-0002": { name: "TPI-RR-0002-2026.svg", color: "#6a4bb3" }
+  "HE-0001": { name: "TPI-HE-0001-2026.svg", color: "#f5a300" },
+  "BD-0001": { name: "TPI-BD-0001-2026.svg", color: "#7d848f" },
+  "HE-0004": { name: "TPI-HE-0004-2026.svg", color: "#1e8e4e" },
+  "RR-0002": { name: "TPI-RR-0002-2026.svg", color: "#5b6fb5" }
 };
 
 /* ---------- State (in memory only) ---------- */
@@ -237,14 +238,15 @@ function buildInitial() {
     }
     units.set(id, u);
   });
-  // Show a couple deployed units for the demo
-  units.get("HE-0002").deployed = true; units.get("HE-0002").deployed_to = "Bugallon job site"; units.get("HE-0002").deployed_at = new Date().toISOString();
-  units.get("BD-0002").deployed = true; units.get("BD-0002").deployed_to = "Jaen site"; units.get("BD-0002").deployed_at = new Date().toISOString();
+  const now = new Date().toISOString();
+  Object.assign(units.get("HE-0002"), { deployed: true, deployed_to: "Bugallon job site", deployed_at: now });
+  Object.assign(units.get("BD-0002"), { deployed: true, deployed_to: "Jaen site", deployed_at: now });
 }
 
 /* ---------- Helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-const fmt = iso => iso ? new Date(iso).toLocaleString() : "";
+const v = x => x ? esc(x) : "—";
+const fmt = iso => iso ? new Date(iso).toLocaleDateString() : "";
 const isPdf = f => (f.mime || "").includes("pdf") || /\.pdf$/i.test(f.file_name);
 const isImg = f => (f.mime || "").startsWith("image/") || /\.(png|jpe?g|webp|svg)$/i.test(f.file_name);
 const safeName = s => s.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").slice(0, 120);
@@ -269,13 +271,12 @@ function openForm(id) {
 function submitForm() {
   const id = $("f-id").value.trim().toUpperCase();
   const data = {}; FIELDS.forEach(f => data[f] = $("f-" + f).value.trim());
-  if (!id) return $("f-msg").textContent = "Equipment ID is required.";
-  if (/\s/.test(id)) return $("f-msg").textContent = "Equipment ID cannot contain spaces.";
+  if (!id) return $("f-msg").textContent = "Identification number is required.";
+  if (/\s/.test(id)) return $("f-msg").textContent = "Identification number cannot contain spaces.";
   if (!editingId && units.has(id)) return $("f-msg").textContent = `ID ${id} already exists.`;
-  if (!data.type || !data.brand || !data.model) return $("f-msg").textContent = "Type, brand, and model are required.";
+  if (!data.type || !data.brand || !data.model) return $("f-msg").textContent = "Equipment type, brand, and model are required.";
   if (editingId) {
-    const u = units.get(editingId);
-    Object.assign(u, data, { deployed_to: $("f-site").value.trim() });
+    Object.assign(units.get(editingId), data, { deployed_to: $("f-site").value.trim() });
   } else {
     units.set(id, { id, ...data, deployed: false, deployed_to: "", deployed_at: null, file: null });
   }
@@ -310,7 +311,7 @@ function setFileRemoved(id, flag) {
 function openViewer(id) {
   const f = units.get(id)?.file;
   if (!f || f.removed) return;
-  current = { url: f.url, name: f.file_name, mime: f.mime };
+  current = { url: f.url, name: f.file_name };
   $("viewerTitle").textContent = f.file_name;
   const body = $("viewerBody");
   body.innerHTML = "";
@@ -319,7 +320,7 @@ function openViewer(id) {
   } else if (isImg(f)) {
     const im = document.createElement("img"); im.id = "viewImg"; im.src = f.url; body.appendChild(im);
   } else {
-    body.innerHTML = `<div class="sub" style="padding:24px">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
+    body.innerHTML = `<div style="padding:24px;color:#7d848f">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
   }
   $("viewer").showModal();
 }
@@ -348,43 +349,66 @@ $("downloadBtn").addEventListener("click", () => {
 /* ---------- Rendering ---------- */
 function previewHTML(u) {
   const f = u.file;
-  if (!f) return `<div class="thumb empty">📂<br>No file uploaded yet</div>`;
-  if (f.removed) return `<div class="thumb empty">🗂<br>File removed<br><small>Puwede mo itong i-restore</small></div>`;
+  if (!f) return `<div class="thumb empty">No TPI file uploaded yet</div>`;
+  if (f.removed) return `<div class="thumb empty">File removed<br><small>Puwede mo itong i-restore</small></div>`;
   if (isPdf(f)) return `<div class="thumb" data-act="viewer" data-id="${u.id}"><iframe src="${f.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="${esc(f.file_name)}"></iframe></div>`;
   if (isImg(f)) return `<div class="thumb" data-act="viewer" data-id="${u.id}"><img src="${f.url}" alt="${esc(f.file_name)}"></div>`;
-  return `<div class="thumb empty">📎<br>Walang preview</div>`;
+  return `<div class="thumb empty">Walang preview</div>`;
 }
 
 function cardHTML(u) {
   const f = u.file;
   const hasFile = !!f && !f.removed;
-  const badge = u.deployed
-    ? `<span class="badge deployed">Deployed${u.deployed_to ? " · " + esc(u.deployed_to) : ""}</span>`
-    : `<span class="badge available">● Available</span>`;
-  const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : "";
-  const fileName = !f ? "Walang file" : f.removed ? "Removed: " + f.file_name : f.file_name;
+  const pill = u.deployed
+    ? `<span class="status-pill pill-dep">DEPLOYED${u.deployed_to ? " · " + esc(u.deployed_to).toUpperCase() : ""}</span>`
+    : `<span class="status-pill pill-av">AVAILABLE</span>`;
+  const fileName = !f ? "No file" : f.removed ? "Removed: " + f.file_name : f.file_name;
+
   const fileBtns = hasFile
     ? `<button data-act="viewer" data-id="${u.id}">👁 View / Print</button>
        <button data-act="upload" data-id="${u.id}">Change file</button>
        <button class="danger" data-act="remove-file" data-id="${u.id}">Remove file</button>`
     : `${f ? `<button data-act="restore-file" data-id="${u.id}">Restore file</button>` : ""}
        <button class="primary" data-act="upload" data-id="${u.id}">⬆ Upload file</button>`;
+
   const unitBtns = `${u.deployed
       ? `<button data-act="pull" data-id="${u.id}">↩ Pulled out</button>`
       : `<button class="primary" data-act="deploy" data-id="${u.id}">🚜 Deploy</button>`}
     <button data-act="edit" data-id="${u.id}">✏ Edit</button>`;
+
   return `
-  <article class="card ${u.deployed ? "s-dep" : "s-avail"}">
-    <div class="card-top"><div class="card-id">${esc(u.id)}</div>${badge}</div>
-    <div class="card-type">${esc(u.type)}</div>
-    <div class="card-title">${esc(u.brand)} ${esc(u.model)}</div>
-    <dl>${row("Serial number", u.serial)}${row("PIN number", u.pin)}${row("Engine number", u.engine)}${u.deployed && u.deployed_at ? row("Deployed on", fmt(u.deployed_at)) : ""}</dl>
-    ${previewHTML(u)}
-    <div class="file-name" title="${esc(fileName)}">📄 ${esc(fileName)}</div>
-    <input type="file" id="file-${u.id}" data-id="${u.id}" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.doc,.docx,.xls,.xlsx">
-    <div class="msg" id="msg-${u.id}"></div>
-    <div class="actions">${fileBtns}</div>
-    <div class="actions unit">${unitBtns}</div>
+  <article class="sheet">
+    <div class="sheet-head">
+      <div>
+        <div class="brand">YUVAL TRUCKING</div>
+        <div class="subbrand">HEAVY EQUIPMENT NUMBERS</div>
+      </div>
+      <div class="head-id">${esc(u.id)}</div>
+    </div>
+    <div class="sheet-body">
+      <div class="fields">
+        <div class="f"><small>EQUIPMENT TYPE</small><b>${v(u.type)}</b></div>
+        <div class="f"><small>MODEL</small><b>${v(u.model)}</b></div>
+        <div class="f"><small>SERIAL NUMBER</small><b>${v(u.serial)}</b></div>
+        <div class="f"><small>BRAND NAME</small><b>${v(u.brand)}</b></div>
+        <div class="f"><small>PIN NUMBER</small><b>${v(u.pin)}</b></div>
+        <div class="f"><small>ENGINE NUMBER</small><b>${v(u.engine)}</b></div>
+      </div>
+      <div class="idpanel">
+        <small>IDENTIFICATION NUMBER</small>
+        <div class="bigid">${esc(u.id)}</div>
+        ${pill}
+        ${u.deployed && u.deployed_at ? `<small style="margin:0">Deployed on ${fmt(u.deployed_at)}</small>` : ""}
+      </div>
+    </div>
+    <div class="sheet-foot">
+      ${previewHTML(u)}
+      <div class="file-name">📄 ${esc(fileName)}</div>
+      <div class="actions">${fileBtns}</div>
+      <div class="actions unit">${unitBtns}</div>
+      <input type="file" id="file-${u.id}" data-id="${u.id}" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.doc,.docx,.xls,.xlsx">
+      <div class="msg" id="msg-${u.id}"></div>
+    </div>
   </article>`;
 }
 
@@ -402,16 +426,16 @@ function tableHTML(list) {
   if (!list.length) return `<div class="empty-state">Walang tumutugma sa filter.</div>`;
   const rows = list.map(u => {
     const f = u.file;
-    const fileCell = !f ? `<span class="sub">Walang file</span>`
-      : f.removed ? `<span class="sub">Removed</span>`
+    const fileCell = !f ? `<span>No file</span>`
+      : f.removed ? `<span>Removed</span>`
       : `<button data-act="viewer" data-id="${u.id}">📄 ${esc(f.file_name)}</button>`;
     const status = u.deployed
-      ? `<span class="badge deployed">Deployed${u.deployed_to ? " · " + esc(u.deployed_to) : ""}</span>`
-      : `<span class="badge available">● Available</span>`;
-    return `<tr><td class="id">${esc(u.id)}</td><td>${esc(u.type)}</td><td>${esc(u.brand)} ${esc(u.model)}</td>
-      <td>${esc(u.serial)}</td><td>${esc(u.pin)}</td><td>${esc(u.engine)}</td><td>${status}</td><td>${fileCell}</td></tr>`;
+      ? `<span class="status-pill pill-dep">DEPLOYED${u.deployed_to ? " · " + esc(u.deployed_to).toUpperCase() : ""}</span>`
+      : `<span class="status-pill pill-av">AVAILABLE</span>`;
+    return `<tr><td class="id">${esc(u.id)}</td><td>${v(u.type)}</td><td>${v(u.brand)} ${v(u.model)}</td>
+      <td>${v(u.serial)}</td><td>${v(u.pin)}</td><td>${v(u.engine)}</td><td>${status}</td><td>${fileCell}</td></tr>`;
   }).join("");
-  return `<table><thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>PIN</th><th>Engine</th><th>Status</th><th>TPI file</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial number</th><th>PIN number</th><th>Engine number</th><th>Status</th><th>TPI file</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function render() {
@@ -431,14 +455,14 @@ function render() {
 
   const dep = all.filter(u => u.deployed).length;
   const withFile = all.filter(u => u.file && !u.file.removed).length;
-  $("stats").innerHTML = [["Total units", all.length], ["Available", all.length - dep], ["Deployed", dep], ["With TPI file", withFile]]
+  $("stats").innerHTML = [["TOTAL UNITS", all.length], ["AVAILABLE", all.length - dep], ["DEPLOYED", dep], ["WITH TPI FILE", withFile]]
     .map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
 
   const types = [...new Set(all.map(u => u.type))].sort();
   $("typeSel").innerHTML = `<option value="">All types (${all.length})</option>` +
     types.map(t => `<option value="${esc(t)}" ${state.type === t ? "selected" : ""}>${esc(t)} (${all.filter(u => u.type === t).length})</option>`).join("");
   const statusOpts = [["all", "All units"], ["available", "Available only"], ["deployed", "Deployed only"], ["has-file", "With TPI file"], ["no-file", "Without TPI file"]];
-  $("statusSel").innerHTML = statusOpts.map(([v, l]) => `<option value="${v}" ${state.status === v ? "selected" : ""}>${l}</option>`).join("");
+  $("statusSel").innerHTML = statusOpts.map(([val, l]) => `<option value="${val}" ${state.status === val ? "selected" : ""}>${l}</option>`).join("");
 
   const tableMode = view === "table";
   $("tableWrap").hidden = !tableMode;
@@ -456,7 +480,7 @@ document.addEventListener("click", e => {
     if (e.target.id === "saveBtn") submitForm();
     return;
   }
-  const { act, id, val } = b.dataset;
+  const { act, id } = b.dataset;
   const actions = {
     edit: () => openForm(id),
     deploy: () => setDeployment(id, true),
@@ -465,8 +489,6 @@ document.addEventListener("click", e => {
     viewer: () => openViewer(id),
     "remove-file": () => setFileRemoved(id, true),
     "restore-file": () => setFileRemoved(id, false),
-    type: () => { state.type = val; render(); },
-    status: () => { state.status = val; render(); },
   };
   actions[act]?.();
 });
@@ -477,9 +499,9 @@ document.addEventListener("change", e => {
 });
 
 $("addBtn").addEventListener("click", () => openForm(null));
+$("search").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
 $("typeSel").addEventListener("change", e => { state.type = e.target.value; render(); });
 $("statusSel").addEventListener("change", e => { state.status = e.target.value; render(); });
-$("search").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
 $("f-id").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
 $("viewBtn").addEventListener("click", () => {
   view = view === "cards" ? "table" : "cards";
