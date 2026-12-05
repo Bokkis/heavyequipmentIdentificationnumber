@@ -7,14 +7,20 @@
 <style>
   :root { --bg:#f5f6f8; --surface:#fff; --text:#1d2330; --muted:#6b7385; --border:#dde1e9;
     --accent:#1f5fbf; --accent-soft:#e7f0fc; --danger:#b3261e; --ok:#1b7f4b; --warn:#9a6400; }
-  * { box-sizing: border-box; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg:#13161c; --surface:#1c2029; --text:#e6e9ef; --muted:#9aa3b5;
+      --border:#2e3440; --accent:#6aa3ff; --accent-soft:#1d2a40; --danger:#ff8a80; --ok:#6fd39a; --warn:#f0b75a; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:16px; }
   header { max-width:1200px; margin:0 auto; padding:12px 0; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-end; }
   h1 { font-size:1.35rem; margin:0 0 4px; }
+  h2 { font-size:1.15rem; margin:0 0 12px; }
   .sub { color:var(--muted); font-size:.88rem; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .toolbar { max-width:1200px; margin:12px auto; }
-  .toolbar input, .toolbar select, input.txt, .field input {
+  .toolbar input, .toolbar select, input.txt {
     padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font-size:.93rem; }
   .toolbar input[type=search] { flex:1 1 220px; }
   .stats { color:var(--muted); font-size:.88rem; }
@@ -30,54 +36,55 @@
   .badge.none { background:transparent; color:var(--muted); border:1px solid var(--border); }
   dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; font-size:.85rem; }
   dt { color:var(--muted); } dd { margin:0; word-break:break-all; }
-  label { font-size:.8rem; color:var(--muted); display:block; margin-bottom:4px; }
-  .field input { width:100%; }
-  .upload { border:1px dashed var(--border); border-radius:8px; padding:10px; font-size:.85rem; }
-  .upload input[type=file] { width:100%; font-size:.85rem; }
+  .fileline { border:1px dashed var(--border); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:4px; font-size:.88rem; }
   .actions { display:flex; gap:8px; flex-wrap:wrap; }
   button { border:1px solid var(--border); background:var(--surface); color:var(--text); padding:7px 12px; border-radius:8px; font-size:.85rem; cursor:pointer; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   button.danger { color:var(--danger); }
+  button.link { border:none; background:none; color:var(--accent); padding:0; text-decoration:underline; text-align:left; word-break:break-all; font-size:.92rem; }
   .msg { font-size:.82rem; min-height:1em; }
   .msg.err { color:var(--danger); } .msg.ok { color:var(--ok); }
   .section-title { max-width:1200px; margin:26px auto 10px; color:var(--muted); font-size:1rem; }
   .empty { max-width:1200px; margin:20px auto; color:var(--muted); text-align:center; }
   .login { max-width:360px; margin:60px auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; }
   .login input { width:100%; margin-bottom:10px; }
-  .banner { max-width:1200px; margin:0 auto 12px; padding:10px 14px; border-radius:8px; background:#fff4d6; color:#7a4f00; font-size:.9rem; }
-  dialog { width:min(520px,92vw); border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); padding:20px; }
-  dialog::backdrop { background:rgba(0,0,0,.45); }
-  dialog h2 { margin:0 0 12px; font-size:1.15rem; }
-  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .form-grid .full { grid-column:1/-1; }
-  .req::after { content:" *"; color:var(--danger); }
-  .dlg-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
-  [hidden] { display:none !important; }
   .tablewrap { max-width:1200px; margin:0 auto; overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
   .tablewrap table { width:100%; border-collapse:collapse; font-size:.85rem; }
   .tablewrap th, .tablewrap td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; white-space:nowrap; }
   .tablewrap th { background:var(--accent-soft); color:var(--accent); }
   .tablewrap tr.archived { opacity:.6; }
-  .tablewrap td.acts button { padding:4px 8px; font-size:.78rem; margin-right:4px; }
+  .tablewrap td.acts button { padding:4px 8px; font-size:.78rem; }
+  dialog { width:min(520px,92vw); border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); padding:20px; }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .form-grid .full { grid-column:1/-1; }
+  label { font-size:.8rem; color:var(--muted); display:block; margin-bottom:4px; }
+  .req::after { content:" *"; color:var(--danger); }
+  .dlg-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  #viewer { width:min(900px,94vw); height:86vh; }
+  #viewer[open] { display:flex; flex-direction:column; }
+  .vhead { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .vhead h2 { word-break:break-all; font-size:1rem; margin:0; }
+  #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:12px 0; min-height:0; }
+  #viewerBody iframe { width:100%; height:100%; border:0; border-radius:8px; background:#fff; }
+  #viewerBody img { max-width:100%; max-height:100%; }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="login" class="login" hidden>
-  <h2 style="margin-top:0">Mag-login</h2>
+  <h2>Mag-login</h2>
   <input class="txt" id="email" type="email" placeholder="Email">
   <input class="txt" id="password" type="password" placeholder="Password">
   <button class="primary" id="loginBtn" style="width:100%">Login</button>
   <div class="msg err" id="loginMsg"></div>
 </div>
 
-<!-- APP -->
 <div id="app" hidden>
   <header>
     <div>
       <h1>Yuval Trucking – Heavy Equipment & TPI</h1>
-      <div class="sub">Naka-save sa Supabase. Isang TPI file bawat unit, pinapangalanan ayon sa TPI name.</div>
+      <div class="sub">Isang TPI file bawat unit. Makikita ang file sa pamamagitan ng pag-click sa pangalan nito.</div>
     </div>
     <div class="row">
       <button id="viewBtn">Table view</button>
@@ -108,6 +115,7 @@
   </main>
 </div>
 
+<!-- Add / Edit equipment -->
 <dialog id="dlg">
   <h2 id="dlgTitle">Add equipment</h2>
   <div class="form-grid">
@@ -118,6 +126,7 @@
     <div class="full"><label for="f-serial">Serial number</label><input class="txt" id="f-serial"></div>
     <div class="full"><label for="f-pin">PIN number</label><input class="txt" id="f-pin"></div>
     <div class="full"><label for="f-engine">Engine number</label><input class="txt" id="f-engine"></div>
+    <div class="full" id="siteRow" hidden><label for="f-site">Deployed to (site / job)</label><input class="txt" id="f-site"></div>
   </div>
   <div class="msg err" id="f-msg"></div>
   <div class="dlg-actions">
@@ -126,19 +135,28 @@
   </div>
 </dialog>
 
+<!-- File viewer popup -->
+<dialog id="viewer">
+  <div class="vhead">
+    <h2 id="viewerTitle"></h2>
+    <button id="viewerClose">✕ Close</button>
+  </div>
+  <div id="viewerBody"></div>
+  <div class="dlg-actions">
+    <button class="primary" id="printBtn">Print</button>
+    <button id="downloadBtn">Download</button>
+  </div>
+</dialog>
+
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
-/* ===== CONFIG: ilagay ang values mula sa Supabase > Project Settings > API ===== */
 const SUPABASE_URL = "https://rftjylbuolgvwzaxoezf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_U9xGuCjoIv7tBBozVhnG8Q_AWa3knaM";
-/* Huwag ilagay dito ang service_role key. */
-
 const BUCKET = "tpi-files";
-const MAX_MB = 20;
 const FIELDS = ["type", "model", "brand", "serial", "pin", "engine"];
 
-// Original units, used once when the equipment table is empty
+// Original units, inserted once when the equipment table is empty
 const SEED = [
   ["HE-0001","Hydraulic Excavator","XE215C","XCMG","","XUGW215BCSKA10190",""],
   ["HE-0002","Hydraulic Excavator","XE215G","XCMG","","XUGC215LVSKA01275",""],
@@ -167,20 +185,17 @@ const SEED = [
   ["HE-0018","Hydraulic Excavator","SWE210","SANWARD","","LSW00225JL0009958",""]
 ];
 
-if (SUPABASE_URL.includes("YOUR-PROJECT")) {
-  document.body.insertAdjacentHTML("afterbegin",
-    `<div class="banner">Hindi pa nakalagay ang Supabase URL at key sa CONFIG ng file na ito.</div>`);
-}
-
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let units = new Map();   // id -> equipment row + .file (equipment_files row or null)
 let editingId = null;
-let view = "cards"; // "cards" or "table"
+let view = "cards";      // "cards" or "table"
+let current = null;      // file open in the viewer
 
 /* ---------- Helpers ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const safeName = s => s.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").replace(/\s+/g, " ").slice(0, 120);
+const baseName = s => s.replace(/\.[^.]+$/, "");
 const extOf = name => { const m = /\.([A-Za-z0-9]+)$/.exec(name || ""); return m ? "." + m[1].toLowerCase() : ""; };
 const nowIso = () => new Date().toISOString();
 const fmt = iso => iso ? new Date(iso).toLocaleString() : "";
@@ -234,6 +249,8 @@ function openForm(id) {
   $("f-id").value = id || "";
   $("f-id").readOnly = !!id;
   FIELDS.forEach(f => $("f-" + f).value = u[f] || "");
+  $("siteRow").hidden = !id;
+  $("f-site").value = u.deployed_to || "";
   $("f-msg").textContent = "";
   $("typeList").innerHTML = [...new Set([...units.values()].map(x => x.type).filter(Boolean))]
     .sort().map(t => `<option value="${esc(t)}">`).join("");
@@ -250,7 +267,7 @@ async function submitForm() {
   if (!data.type || !data.brand || !data.model) return $("f-msg").textContent = "Type, brand, and model are required.";
 
   const { error } = editingId
-    ? await sb.from("equipment").update({ ...data, updated_at: nowIso() }).eq("id", editingId)
+    ? await sb.from("equipment").update({ ...data, deployed_to: $("f-site").value.trim(), updated_at: nowIso() }).eq("id", editingId)
     : await sb.from("equipment").insert({ id, ...data });
   if (error) return $("f-msg").textContent = error.code === "23505" ? `ID ${id} already exists.` : error.message;
 
@@ -265,22 +282,18 @@ async function setUnitArchived(id, flag) {
 }
 
 async function setDeployment(id, deployed) {
-  const site = ($("site-" + id)?.value || "").trim();
-  const patch = deployed
-    ? { deployed: true, deployed_to: site, deployed_at: nowIso(), updated_at: nowIso() }
-    : { deployed: false, updated_at: nowIso() };
-  const { error } = await sb.from("equipment").update(patch).eq("id", id);
+  const { error } = await sb.from("equipment")
+    .update({ deployed, deployed_at: deployed ? nowIso() : null, updated_at: nowIso() }).eq("id", id);
   if (error) return fail(error);
   await loadAll();
 }
 
 /* ---------- TPI file actions ---------- */
+// The file name becomes the TPI name automatically, so nothing needs to be typed first
 async function uploadFile(id, file) {
-  const tpi = $("tpi-" + id).value.trim();
-  if (!tpi) return note(id, "Ilagay muna ang TPI name bago pumili ng file.", "err");
   if (!file) return;
-
-  const fileName = safeName(tpi) + extOf(file.name);
+  const tpi = safeName(baseName(file.name)) || id;
+  const fileName = tpi + extOf(file.name);
   const path = `${id}/${fileName}`;
   note(id, "Nag-uupload…");
 
@@ -300,24 +313,6 @@ async function uploadFile(id, file) {
   note(id, "Na-save: " + fileName, "ok");
 }
 
-async function saveTpi(id) {
-  const u = units.get(id);
-  const tpi = $("tpi-" + id).value.trim();
-  if (!tpi || !u.file || tpi === u.file.tpi_name) return;
-
-  // Rename the stored file so its name follows the TPI name; content is kept
-  const newName = safeName(tpi) + extOf(u.file.file_name);
-  const newPath = `${id}/${newName}`;
-  const { error: mvErr } = await sb.storage.from(BUCKET).move(u.file.storage_path, newPath);
-  if (mvErr) return note(id, "Rename failed: " + mvErr.message, "err");
-
-  const { error } = await sb.from("equipment_files")
-    .update({ tpi_name: tpi, file_name: newName, storage_path: newPath, updated_at: nowIso() })
-    .eq("equipment_id", id);
-  if (error) return fail(error);
-  await loadAll();
-}
-
 async function setFileArchived(id, flag) {
   const { error } = await sb.from("equipment_files")
     .update({ archived: flag, updated_at: nowIso() }).eq("equipment_id", id);
@@ -325,18 +320,77 @@ async function setFileArchived(id, flag) {
   await loadAll();
 }
 
-async function openFile(id, download) {
-  const f = units.get(id).file;
-  const { data, error } = await sb.storage.from(BUCKET)
-    .createSignedUrl(f.storage_path, 3600, download ? { download: f.file_name } : undefined);
-  if (error) return note(id, error.message, "err");
-  window.open(data.signedUrl, "_blank", "noopener");
+/* ---------- Viewer popup (Print / Download) ---------- */
+async function openViewer(id) {
+  const f = units.get(id)?.file;
+  if (!f || f.archived) return;
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(f.storage_path, 3600);
+  if (error) return fail(error);
+
+  current = { url: data.signedUrl, name: f.file_name, path: f.storage_path, mime: f.mime || "" };
+  $("viewerTitle").textContent = f.file_name;
+
+  const body = $("viewerBody");
+  body.innerHTML = "";
+  const isPdf = current.mime.includes("pdf") || /\.pdf$/i.test(f.file_name);
+  const isImg = current.mime.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(f.file_name);
+  if (isPdf) {
+    const frame = document.createElement("iframe");
+    frame.id = "viewFrame";
+    frame.src = current.url;
+    body.appendChild(frame);
+  } else if (isImg) {
+    const img = document.createElement("img");
+    img.id = "viewImg";
+    img.src = current.url;
+    body.appendChild(img);
+  } else {
+    body.innerHTML = `<div class="sub">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
+  }
+  $("viewer").showModal();
 }
+
+$("viewerClose").addEventListener("click", () => $("viewer").close());
+$("viewer").addEventListener("close", () => { $("viewerBody").innerHTML = ""; current = null; });
+
+$("printBtn").addEventListener("click", () => {
+  if (!current) return;
+  const frame = document.getElementById("viewFrame");
+  if (frame) {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch { window.open(current.url, "_blank", "noopener"); }
+    return;
+  }
+  const img = document.getElementById("viewImg");
+  if (img) {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const i = w.document.createElement("img");
+    i.src = current.url;
+    i.style.maxWidth = "100%";
+    i.onload = () => w.print();
+    w.document.body.appendChild(i);
+    return;
+  }
+  window.open(current.url, "_blank", "noopener");
+});
+
+$("downloadBtn").addEventListener("click", async () => {
+  if (!current) return;
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(current.path, 3600, { download: current.name });
+  if (error) return fail(error);
+  const a = document.createElement("a");
+  a.href = data.signedUrl;
+  a.download = current.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
 
 /* ---------- Rendering ---------- */
 function cardHTML(u) {
   const f = u.file;
-  const hasFile = f && !f.archived;
+  const hasFile = !!f && !f.archived;
   const statusBadge = u.archived ? "" : u.deployed
     ? `<span class="badge deployed">Deployed${u.deployed_to ? ": " + esc(u.deployed_to) : ""}</span>`
     : `<span class="badge available">Available</span>`;
@@ -344,15 +398,17 @@ function cardHTML(u) {
     : hasFile ? `<span class="badge">File saved</span>`
     : `<span class="badge none">No file</span>`;
 
-  const fileInfo = !f ? `<div class="sub">No file uploaded yet.</div>`
-    : f.archived ? `<div class="sub">File archived: ${esc(f.file_name)}</div>`
-    : `<div><b>${esc(f.file_name)}</b><div class="sub">Updated ${fmt(f.updated_at)}</div></div>`;
+  const fileLine = !f ? `<div class="sub">No file uploaded yet.</div>`
+    : f.archived ? `<div class="sub">File removed: ${esc(f.file_name)}</div>`
+    : `<button class="link" data-act="viewer" data-id="${u.id}">📄 ${esc(f.file_name)}</button>
+       <div class="sub">Updated ${fmt(f.updated_at)}</div>`;
 
-  const fileActs = !f ? "" : f.archived
-    ? `<button data-act="restore-file" data-id="${u.id}">Restore file</button>`
-    : `<button data-act="view" data-id="${u.id}">View</button>
-       <button data-act="download" data-id="${u.id}">Download</button>
-       <button class="danger" data-act="archive-file" data-id="${u.id}">Archive file</button>`;
+  const fileActs = u.archived ? ""
+    : hasFile ? `<button data-act="upload" data-id="${u.id}">Change file</button>
+                 <button class="danger" data-act="remove-file" data-id="${u.id}">Remove file</button>`
+    : f && f.archived ? `<button data-act="restore-file" data-id="${u.id}">Restore file</button>
+                         <button data-act="upload" data-id="${u.id}">Upload file</button>`
+    : `<button class="primary" data-act="upload" data-id="${u.id}">Upload file</button>`;
 
   const unitActs = u.archived
     ? `<button class="primary" data-act="restore-unit" data-id="${u.id}">Restore unit</button>`
@@ -374,19 +430,9 @@ function cardHTML(u) {
       ${u.engine ? `<dt>Engine</dt><dd>${esc(u.engine)}</dd>` : ""}
       ${u.deployed && u.deployed_at ? `<dt>Deployed since</dt><dd>${fmt(u.deployed_at)}</dd>` : ""}
     </dl>
-    ${!u.archived && !u.deployed ? `<div class="field"><label for="site-${u.id}">Deploy to (site / job)</label>
-      <input id="site-${u.id}" placeholder="e.g. Bugallon job site"></div>` : ""}
-    <div class="field">
-      <label for="tpi-${u.id}">TPI name (pangalan ng file)</label>
-      <input id="tpi-${u.id}" data-tpi="${u.id}" value="${esc(f?.tpi_name || "")}" placeholder="e.g. TPI-HE-0001-2026" ${u.archived || !f ? "" : ""} ${u.archived ? "disabled" : ""}>
-    </div>
-    ${u.archived ? "" : `
-    <div class="upload">
-      <label for="file-${u.id}">Upload TPI file (PDF, image, doc)</label>
-      <input type="file" id="file-${u.id}" data-id="${u.id}"
-        accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
-    </div>`}
-    ${fileInfo}
+    <div class="fileline">${fileLine}</div>
+    ${u.archived ? "" : `<input type="file" id="file-${u.id}" data-id="${u.id}" hidden
+      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">`}
     <div class="msg" id="msg-${u.id}"></div>
     <div class="actions">${fileActs}${unitActs}</div>
   </div>`;
@@ -396,24 +442,23 @@ function tableHTML(list) {
   if (!list.length) return `<div class="empty">Walang tumutugma sa filter.</div>`;
   const rows = list.map(u => {
     const f = u.file;
+    const hasFile = !!f && !f.archived;
     const fileCell = !f ? `<span class="badge none">No file</span>`
-      : f.archived ? `<span class="badge archived">Archived</span>`
-      : `<span class="badge">${esc(f.file_name)}</span>`;
+      : f.archived ? `<span class="badge archived">Removed</span>`
+      : `<button class="link" data-act="viewer" data-id="${u.id}">${esc(f.file_name)}</button>`;
     const status = u.archived ? `<span class="badge archived">Unit archived</span>`
       : u.deployed ? `<span class="badge deployed">Deployed${u.deployed_to ? ": " + esc(u.deployed_to) : ""}</span>`
       : `<span class="badge available">Available</span>`;
-    const acts = f && !f.archived
-      ? `<button data-act="view" data-id="${u.id}">View</button><button data-act="download" data-id="${u.id}">Download</button>`
-      : "";
     return `<tr class="${u.archived ? "archived" : ""}">
       <td><b>${esc(u.id)}</b></td><td>${esc(u.type)}</td><td>${esc(u.brand)} ${esc(u.model)}</td>
       <td>${esc(u.serial)}</td><td>${esc(u.pin)}</td><td>${esc(u.engine)}</td>
-      <td>${status}</td><td>${esc(f?.tpi_name || "")}</td><td>${fileCell}</td><td class="acts">${acts}</td>
+      <td>${status}</td><td>${fileCell}</td>
+      <td class="acts">${hasFile ? `<button data-act="viewer" data-id="${u.id}">Open</button>` : ""}</td>
     </tr>`;
   }).join("");
   return `<table>
     <thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial</th><th>PIN</th><th>Engine</th>
-      <th>Status</th><th>TPI name</th><th>File</th><th>Action</th></tr></thead>
+      <th>Status</th><th>TPI file</th><th>Action</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>`;
 }
@@ -440,6 +485,7 @@ function render() {
 
   const active = all.filter(u => !u.archived && matches(u));
   const archived = all.filter(u => u.archived && matches(u));
+
   const tableMode = view === "table";
   $("tableWrap").hidden = !tableMode;
   $("grid").hidden = tableMode;
@@ -463,7 +509,7 @@ function render() {
     `${act.filter(u => u.file && !u.file.archived).length} with files · ${all.length - act.length} archived`;
 }
 
-/* ---------- Events (delegated) ---------- */
+/* ---------- Events ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
   if (!b) {
@@ -479,9 +525,9 @@ document.addEventListener("click", e => {
     pull: () => setDeployment(id, false),
     "archive-unit": () => setUnitArchived(id, true),
     "restore-unit": () => setUnitArchived(id, false),
-    view: () => openFile(id, false),
-    download: () => openFile(id, true),
-    "archive-file": () => setFileArchived(id, true),
+    upload: () => $("file-" + id).click(),
+    viewer: () => openViewer(id),
+    "remove-file": () => setFileArchived(id, true),
     "restore-file": () => setFileArchived(id, false),
   };
   actions[act]?.();
@@ -494,10 +540,9 @@ document.addEventListener("change", e => {
     t.value = "";
     uploadFile(t.dataset.id, file);
   }
-  if (t.matches("input[data-tpi]")) saveTpi(t.dataset.id);
 });
 
-["search"].forEach(id => $(id).addEventListener("input", render));
+$("search").addEventListener("input", render);
 ["typeFilter", "statusFilter"].forEach(id => $(id).addEventListener("change", render));
 $("f-id").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
 $("viewBtn").addEventListener("click", () => {
