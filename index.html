@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEMO · Yuval Trucking – Equipment Index</title>
+<title>Yuval Trucking – Equipment Index</title>
 <style>
   :root { --orange:#f5a300; --orange-dark:#d98a00; --ink:#1d1f24; --grey:#7d848f; --line:#e3e6eb;
     --bg:#f3f4f6; --card:#ffffff; --ok:#1e8e4e; --ok-soft:#e6f6ec; --danger:#c0392b; }
@@ -11,8 +11,6 @@
   [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:Arial,Helvetica,sans-serif; font-size:16px; }
   .wrap { max-width:1280px; margin:0 auto; padding:20px; }
-  .demo-bar { background:#fff4d6; color:#6b4a00; border-radius:8px; padding:10px 14px; margin-bottom:16px; font-size:.95rem;
-    display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
   .page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
   .page-head h1 { font-size:2rem; margin:0; letter-spacing:.3px; }
   .page-head .sub { color:var(--grey); font-size:1rem; margin-top:4px; }
@@ -92,17 +90,27 @@
   #viewerBody { flex:1; display:flex; align-items:center; justify-content:center; overflow:auto; margin:14px 0; min-height:0; background:var(--bg); border-radius:6px; }
   #viewerBody iframe { width:100%; height:100%; border:0; background:#fff; border-radius:6px; }
   #viewerBody img { max-width:100%; max-height:100%; }
+
+  .login { max-width:400px; margin:70px auto; background:#fff; border:1px solid var(--line); border-radius:8px; padding:26px; }
+  .login h2 { margin:0 0 6px; font-size:1.5rem; }
+  .login input { width:100%; margin-bottom:10px; padding:12px 14px; border:1px solid var(--line); border-radius:6px; font-size:1rem; }
+
   @media (max-width:900px) { .grid { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr); } }
-  @media (max-width:560px) { .sheet-body { grid-template-columns:1fr; } .idpanel { border-left:none; border-top:1px solid var(--line); } .fields { grid-template-columns:1fr; } .f:nth-child(2n) { border-right:none; } .f { border-right:none; } .bigid { font-size:2rem; } }
+  @media (max-width:560px) { .sheet-body { grid-template-columns:1fr; } .idpanel { border-left:none; border-top:1px solid var(--line); } .fields { grid-template-columns:1fr; } .f { border-right:none; } .bigid { font-size:2rem; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="demo-bar">
-    <span>🧪 <b>DEMO</b> · Hindi naka-connect sa Supabase. Mawawala ang mga pagbabago pag nag-refresh. Sample files lang ang mga preview.</span>
-    <button id="resetBtn">I-reset ang demo</button>
-  </div>
 
+<div id="login" class="login" hidden>
+  <h2>Mag-login</h2>
+  <div class="sub" style="color:var(--grey);margin-bottom:16px">Yuval Trucking · Equipment Index</div>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <button class="primary" id="loginBtn" style="width:100%">Login</button>
+  <div class="msg err" id="loginMsg" style="margin-top:8px"></div>
+</div>
+
+<div id="app" class="wrap" hidden>
   <header class="page-head">
     <div>
       <h1>EQUIPMENT INDEX</h1>
@@ -111,6 +119,7 @@
     <div class="row">
       <button id="viewBtn">Table view</button>
       <button class="primary" id="addBtn">+ Add equipment</button>
+      <button id="logoutBtn">Logout</button>
     </div>
   </header>
 
@@ -165,9 +174,17 @@
   </div>
 </dialog>
 
-<script>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+/* ===== Supabase connection ===== */
+const SUPABASE_URL = "https://rftjylbuolgvwzaxoezf.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_U9xGuCjoIv7tBBozVhnG8Q_AWa3knaM";
+const BUCKET = "tpi-files";
 const FIELDS = ["type", "model", "brand", "serial", "pin", "engine"];
-const SEED_ROWS = [
+
+// Original units, inserted once when the equipment table is empty
+const SEED = [
   ["HE-0001","Hydraulic Excavator","XE215C","XCMG","","XUGW215BCSKA10190",""],
   ["HE-0002","Hydraulic Excavator","XE215G","XCMG","","XUGC215LVSKA01275",""],
   ["HE-0003","Hydraulic Excavator","XE215C","XCMG","","XUGD215BCKKA01733",""],
@@ -195,57 +212,18 @@ const SEED_ROWS = [
   ["HE-0018","Hydraulic Excavator","SWE210","SANWARD","","LSW00225JL0009958",""]
 ];
 
-/* ---------- Sample TPI files (demo only) ---------- */
-function sampleSvg(id, type, model, tpi, color) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
-    <rect width="900" height="600" fill="#ffffff"/>
-    <rect x="30" y="30" width="840" height="540" fill="none" stroke="${color}" stroke-width="6"/>
-    <rect x="30" y="30" width="840" height="110" fill="${color}"/>
-    <text x="60" y="100" font-family="Arial" font-size="48" font-weight="bold" fill="#fff">TPI · THIRD PARTY INSPECTION</text>
-    <text x="60" y="230" font-family="Arial" font-size="34" fill="#1d1f24">Equipment ID: ${id}</text>
-    <text x="60" y="290" font-family="Arial" font-size="30" fill="#1d1f24">Type: ${type}</text>
-    <text x="60" y="340" font-family="Arial" font-size="30" fill="#1d1f24">Model: ${model}</text>
-    <text x="60" y="390" font-family="Arial" font-size="30" fill="#1d1f24">TPI name: ${tpi}</text>
-    <text x="60" y="470" font-family="Arial" font-size="26" fill="#1e8e4e">✔ Inspected and passed</text>
-    <text x="60" y="520" font-family="Arial" font-size="22" fill="#7d848f">Yuval Trucking · Sample document for demo</text>
-  </svg>`;
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-}
-
-const SAMPLE_FILES = {
-  "HE-0001": { name: "TPI-HE-0001-2026.svg", color: "#f5a300" },
-  "BD-0001": { name: "TPI-BD-0001-2026.svg", color: "#7d848f" },
-  "HE-0004": { name: "TPI-HE-0004-2026.svg", color: "#1e8e4e" },
-  "RR-0002": { name: "TPI-RR-0002-2026.svg", color: "#5b6fb5" }
-};
-
-/* ---------- State (in memory only) ---------- */
-const $ = id => document.getElementById(id);
-const state = { q: "", type: "", status: "all" };
-let view = "cards";
-let current = null;
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let units = new Map();      // id -> equipment row + .file
 let editingId = null;
-let units = new Map();
-
-function buildInitial() {
-  units = new Map();
-  SEED_ROWS.forEach(([id, type, model, brand, serial, pin, engine]) => {
-    const u = { id, type, model, brand, serial, pin, engine, deployed: false, deployed_to: "", deployed_at: null, file: null };
-    if (SAMPLE_FILES[id]) {
-      const s = SAMPLE_FILES[id];
-      const tpi = s.name.replace(/\.svg$/, "");
-      u.file = { file_name: s.name, tpi_name: tpi, mime: "image/svg+xml", url: sampleSvg(id, type, model, tpi, s.color), removed: false };
-    }
-    units.set(id, u);
-  });
-  const now = new Date().toISOString();
-  Object.assign(units.get("HE-0002"), { deployed: true, deployed_to: "Bugallon job site", deployed_at: now });
-  Object.assign(units.get("BD-0002"), { deployed: true, deployed_to: "Jaen site", deployed_at: now });
-}
+let view = "cards";
+let current = null;         // file open in the viewer
+const state = { q: "", type: "", status: "all" };
 
 /* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const v = x => x ? esc(x) : "—";
+const nowIso = () => new Date().toISOString();
 const fmt = iso => iso ? new Date(iso).toLocaleDateString() : "";
 const isPdf = f => (f.mime || "").includes("pdf") || /\.pdf$/i.test(f.file_name);
 const isImg = f => (f.mime || "").startsWith("image/") || /\.(png|jpe?g|webp|svg)$/i.test(f.file_name);
@@ -253,8 +231,45 @@ const safeName = s => s.trim().replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "-").repla
 const baseName = s => s.replace(/\.[^.]+$/, "");
 const extOf = name => { const m = /\.([A-Za-z0-9]+)$/.exec(name || ""); return m ? "." + m[1].toLowerCase() : ""; };
 function note(id, text, kind = "") { const el = document.getElementById("msg-" + id); if (el) { el.textContent = text; el.className = "msg " + kind; } }
+function fail(error) { alert(error.message || String(error)); }
 
-/* ---------- Actions ---------- */
+/* ---------- Login ---------- */
+$("loginBtn").addEventListener("click", async () => {
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+  if (error) $("loginMsg").textContent = error.message;
+  else showApp();
+});
+$("password").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
+$("logoutBtn").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+async function showApp() {
+  $("login").hidden = true;
+  $("app").hidden = false;
+  await loadAll();
+}
+
+/* ---------- Load from Supabase ---------- */
+async function loadAll() {
+  const [eq, files] = await Promise.all([
+    sb.from("equipment").select("*").order("id"),
+    sb.from("equipment_files").select("*"),
+  ]);
+  if (eq.error || files.error) {
+    $("stats").innerHTML = `<div class="msg err">Error: ${esc(eq.error?.message || files.error?.message)}</div>`;
+    return;
+  }
+  if (eq.data.length === 0) {
+    const rows = SEED.map(([id, type, model, brand, serial, pin, engine]) => ({ id, type, model, brand, serial, pin, engine }));
+    const { error } = await sb.from("equipment").insert(rows);
+    if (error) return fail(error);
+    return loadAll();
+  }
+  const fileMap = new Map(files.data.map(f => [f.equipment_id, f]));
+  units = new Map(eq.data.map(u => [u.id, { ...u, file: fileMap.get(u.id) || null }]));
+  render();
+}
+
+/* ---------- Equipment CRUD ---------- */
 function openForm(id) {
   editingId = id;
   const u = id ? units.get(id) : {};
@@ -264,105 +279,148 @@ function openForm(id) {
   $("siteRow").hidden = !id;
   $("f-site").value = u.deployed_to || "";
   $("f-msg").textContent = "";
-  $("typeList").innerHTML = [...new Set([...units.values()].map(x => x.type))].sort().map(t => `<option value="${esc(t)}">`).join("");
+  $("typeList").innerHTML = [...new Set([...units.values()].map(x => x.type).filter(Boolean))]
+    .sort().map(t => `<option value="${esc(t)}">`).join("");
   $("dlg").showModal();
+  (id ? $("f-type") : $("f-id")).focus();
 }
 
-function submitForm() {
+async function submitForm() {
   const id = $("f-id").value.trim().toUpperCase();
-  const data = {}; FIELDS.forEach(f => data[f] = $("f-" + f).value.trim());
+  const data = {};
+  FIELDS.forEach(f => data[f] = $("f-" + f).value.trim());
   if (!id) return $("f-msg").textContent = "Identification number is required.";
   if (/\s/.test(id)) return $("f-msg").textContent = "Identification number cannot contain spaces.";
-  if (!editingId && units.has(id)) return $("f-msg").textContent = `ID ${id} already exists.`;
   if (!data.type || !data.brand || !data.model) return $("f-msg").textContent = "Equipment type, brand, and model are required.";
-  if (editingId) {
-    Object.assign(units.get(editingId), data, { deployed_to: $("f-site").value.trim() });
-  } else {
-    units.set(id, { id, ...data, deployed: false, deployed_to: "", deployed_at: null, file: null });
-  }
+
+  const { error } = editingId
+    ? await sb.from("equipment").update({ ...data, deployed_to: $("f-site").value.trim(), updated_at: nowIso() }).eq("id", editingId)
+    : await sb.from("equipment").insert({ id, ...data });
+  if (error) return $("f-msg").textContent = error.code === "23505" ? `ID ${id} already exists.` : error.message;
+
   $("dlg").close();
-  render();
+  await loadAll();
 }
 
-function setDeployment(id, deployed) {
-  const u = units.get(id);
-  u.deployed = deployed;
-  u.deployed_at = deployed ? new Date().toISOString() : null;
-  render();
+async function setDeployment(id, deployed) {
+  const { error } = await sb.from("equipment")
+    .update({ deployed, deployed_at: deployed ? nowIso() : null, updated_at: nowIso() }).eq("id", id);
+  if (error) return fail(error);
+  await loadAll();
 }
 
-function uploadFile(id, file) {
+/* ---------- TPI file actions ---------- */
+// The file name becomes the TPI name automatically
+async function uploadFile(id, file) {
   if (!file) return;
   const tpi = safeName(baseName(file.name)) || id;
-  const u = units.get(id);
-  if (u.file?.url?.startsWith("blob:")) URL.revokeObjectURL(u.file.url);
-  u.file = { file_name: tpi + extOf(file.name), tpi_name: tpi, mime: file.type || "", url: URL.createObjectURL(file), removed: false };
-  render();
-  note(id, "Na-save: " + u.file.file_name, "ok");
+  const fileName = tpi + extOf(file.name);
+  const path = `${id}/${fileName}`;
+  note(id, "Nag-uupload…");
+
+  const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file, {
+    upsert: true,
+    contentType: file.type || "application/octet-stream",
+  });
+  if (upErr) return note(id, "Upload failed: " + upErr.message, "err");
+
+  const { error } = await sb.from("equipment_files").upsert({
+    equipment_id: id, tpi_name: tpi, file_name: fileName, storage_path: path,
+    mime: file.type || null, size: file.size, archived: false, updated_at: nowIso(),
+  });
+  if (error) return note(id, "File na-upload pero hindi na-save ang record: " + error.message, "err");
+
+  await loadAll();
+  note(id, "Na-save: " + fileName, "ok");
 }
 
-function setFileRemoved(id, flag) {
-  const u = units.get(id);
-  if (u.file) u.file.removed = flag;
-  render();
+// "Remove file" hides the file but keeps it in storage, so it can be restored
+async function setFileRemoved(id, flag) {
+  const { error } = await sb.from("equipment_files")
+    .update({ archived: flag, updated_at: nowIso() }).eq("equipment_id", id);
+  if (error) return fail(error);
+  await loadAll();
 }
 
-/* ---------- Viewer ---------- */
-function openViewer(id) {
+/* ---------- Viewer (Print / Download) ---------- */
+async function openViewer(id) {
   const f = units.get(id)?.file;
-  if (!f || f.removed) return;
-  current = { url: f.url, name: f.file_name };
+  if (!f || f.archived) return;
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(f.storage_path, 3600);
+  if (error) return fail(error);
+
+  current = { url: data.signedUrl, name: f.file_name, path: f.storage_path };
   $("viewerTitle").textContent = f.file_name;
   const body = $("viewerBody");
   body.innerHTML = "";
   if (isPdf(f)) {
-    const fr = document.createElement("iframe"); fr.id = "viewFrame"; fr.src = f.url; body.appendChild(fr);
+    const frame = document.createElement("iframe");
+    frame.id = "viewFrame";
+    frame.src = current.url;
+    body.appendChild(frame);
   } else if (isImg(f)) {
-    const im = document.createElement("img"); im.id = "viewImg"; im.src = f.url; body.appendChild(im);
+    const img = document.createElement("img");
+    img.id = "viewImg";
+    img.src = current.url;
+    body.appendChild(img);
   } else {
     body.innerHTML = `<div style="padding:24px;color:#7d848f">Hindi ma-preview ang file type na ito. Puwede mo itong i-download.</div>`;
   }
   $("viewer").showModal();
 }
+
 $("viewerClose").addEventListener("click", () => $("viewer").close());
 $("viewer").addEventListener("close", () => { $("viewerBody").innerHTML = ""; current = null; });
 
 $("printBtn").addEventListener("click", () => {
   if (!current) return;
   const frame = document.getElementById("viewFrame");
-  if (frame) { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch { window.open(current.url, "_blank"); } return; }
-  const w = window.open("", "_blank");
-  if (!w) return;
-  const i = w.document.createElement("img");
-  i.src = current.url; i.style.maxWidth = "100%";
-  i.onload = () => w.print();
-  w.document.body.appendChild(i);
+  if (frame) {
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch { window.open(current.url, "_blank", "noopener"); }
+    return;
+  }
+  const img = document.getElementById("viewImg");
+  if (img) {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const i = w.document.createElement("img");
+    i.src = current.url;
+    i.style.maxWidth = "100%";
+    i.onload = () => w.print();
+    w.document.body.appendChild(i);
+    return;
+  }
+  window.open(current.url, "_blank", "noopener");
 });
 
-$("downloadBtn").addEventListener("click", () => {
+$("downloadBtn").addEventListener("click", async () => {
   if (!current) return;
+  const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(current.path, 3600, { download: current.name });
+  if (error) return fail(error);
   const a = document.createElement("a");
-  a.href = current.url; a.download = current.name;
-  document.body.appendChild(a); a.click(); a.remove();
+  a.href = data.signedUrl;
+  a.download = current.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 });
 
 /* ---------- Rendering ---------- */
 function previewHTML(u) {
   const f = u.file;
   if (!f) return `<div class="thumb empty">No TPI file uploaded yet</div>`;
-  if (f.removed) return `<div class="thumb empty">File removed<br><small>Puwede mo itong i-restore</small></div>`;
-  if (isPdf(f)) return `<div class="thumb" data-act="viewer" data-id="${u.id}"><iframe src="${f.url}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" title="${esc(f.file_name)}"></iframe></div>`;
-  if (isImg(f)) return `<div class="thumb" data-act="viewer" data-id="${u.id}"><img src="${f.url}" alt="${esc(f.file_name)}"></div>`;
-  return `<div class="thumb empty">Walang preview</div>`;
+  if (f.archived) return `<div class="thumb empty">File removed<br><small>Puwede mo itong i-restore</small></div>`;
+  return `<div class="thumb" data-act="viewer" data-id="${u.id}" data-thumb="${u.id}">Loading preview…</div>`;
 }
 
 function cardHTML(u) {
   const f = u.file;
-  const hasFile = !!f && !f.removed;
+  const hasFile = !!f && !f.archived;
   const pill = u.deployed
     ? `<span class="status-pill pill-dep">DEPLOYED${u.deployed_to ? " · " + esc(u.deployed_to).toUpperCase() : ""}</span>`
     : `<span class="status-pill pill-av">AVAILABLE</span>`;
-  const fileName = !f ? "No file" : f.removed ? "Removed: " + f.file_name : f.file_name;
+  const fileName = !f ? "No file" : f.archived ? "Removed: " + f.file_name : f.file_name;
 
   const fileBtns = hasFile
     ? `<button data-act="viewer" data-id="${u.id}">👁 View / Print</button>
@@ -427,7 +485,7 @@ function tableHTML(list) {
   const rows = list.map(u => {
     const f = u.file;
     const fileCell = !f ? `<span>No file</span>`
-      : f.removed ? `<span>Removed</span>`
+      : f.archived ? `<span>Removed</span>`
       : `<button data-act="viewer" data-id="${u.id}">📄 ${esc(f.file_name)}</button>`;
     const status = u.deployed
       ? `<span class="status-pill pill-dep">DEPLOYED${u.deployed_to ? " · " + esc(u.deployed_to).toUpperCase() : ""}</span>`
@@ -438,13 +496,39 @@ function tableHTML(list) {
   return `<table><thead><tr><th>ID</th><th>Type</th><th>Brand / Model</th><th>Serial number</th><th>PIN number</th><th>Engine number</th><th>Status</th><th>TPI file</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+// Loads real previews from Supabase for each card that has a file
+async function loadThumbs() {
+  const els = [...document.querySelectorAll("[data-thumb]")];
+  await Promise.all(els.map(async el => {
+    const f = units.get(el.dataset.thumb)?.file;
+    if (!f || f.archived) return;
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(f.storage_path, 3600);
+    if (error || !data) { el.textContent = "Preview not available"; return; }
+    el.innerHTML = "";
+    if (isPdf(f)) {
+      const fr = document.createElement("iframe");
+      fr.src = data.signedUrl + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
+      fr.title = f.file_name;
+      el.appendChild(fr);
+    } else if (isImg(f)) {
+      const im = document.createElement("img");
+      im.src = data.signedUrl;
+      im.alt = f.file_name;
+      el.appendChild(im);
+    } else {
+      el.textContent = "Walang preview para sa file type na ito";
+    }
+  }));
+}
+
 function render() {
   const all = [...units.values()].sort((a, b) => a.id.localeCompare(b.id));
   const matches = u => {
-    const hay = [u.id, u.type, u.model, u.brand, u.serial, u.pin, u.engine, u.file?.tpi_name, u.file?.file_name].join(" ").toLowerCase();
+    const hay = [u.id, u.type, u.model, u.brand, u.serial, u.pin, u.engine, u.file?.tpi_name, u.file?.file_name]
+      .join(" ").toLowerCase();
     if (state.q && !hay.includes(state.q)) return false;
     if (state.type && u.type !== state.type) return false;
-    const hasFile = !!u.file && !u.file.removed;
+    const hasFile = !!u.file && !u.file.archived;
     if (state.status === "available" && u.deployed) return false;
     if (state.status === "deployed" && !u.deployed) return false;
     if (state.status === "has-file" && !hasFile) return false;
@@ -454,11 +538,11 @@ function render() {
   const list = all.filter(matches);
 
   const dep = all.filter(u => u.deployed).length;
-  const withFile = all.filter(u => u.file && !u.file.removed).length;
+  const withFile = all.filter(u => u.file && !u.file.archived).length;
   $("stats").innerHTML = [["TOTAL UNITS", all.length], ["AVAILABLE", all.length - dep], ["DEPLOYED", dep], ["WITH TPI FILE", withFile]]
     .map(([l, n]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
 
-  const types = [...new Set(all.map(u => u.type))].sort();
+  const types = [...new Set(all.map(u => u.type).filter(Boolean))].sort();
   $("typeSel").innerHTML = `<option value="">All types (${all.length})</option>` +
     types.map(t => `<option value="${esc(t)}" ${state.type === t ? "selected" : ""}>${esc(t)} (${all.filter(u => u.type === t).length})</option>`).join("");
   const statusOpts = [["all", "All units"], ["available", "Available only"], ["deployed", "Deployed only"], ["has-file", "With TPI file"], ["no-file", "Without TPI file"]];
@@ -467,9 +551,15 @@ function render() {
   const tableMode = view === "table";
   $("tableWrap").hidden = !tableMode;
   $("groups").hidden = tableMode;
-  if (tableMode) { $("tableWrap").innerHTML = tableHTML(list); $("groups").innerHTML = ""; }
-  else { $("tableWrap").innerHTML = ""; $("groups").innerHTML = list.length ? groupsHTML(list) : `<div class="empty-state">Walang tumutugma sa filter.</div>`; }
+  if (tableMode) {
+    $("tableWrap").innerHTML = tableHTML(list);
+    $("groups").innerHTML = "";
+  } else {
+    $("tableWrap").innerHTML = "";
+    $("groups").innerHTML = list.length ? groupsHTML(list) : `<div class="empty-state">Walang tumutugma sa filter.</div>`;
+  }
   $("count").textContent = `Showing ${list.length} of ${all.length} units`;
+  loadThumbs();
 }
 
 /* ---------- Events ---------- */
@@ -482,6 +572,7 @@ document.addEventListener("click", e => {
   }
   const { act, id } = b.dataset;
   const actions = {
+    add: () => openForm(null),
     edit: () => openForm(id),
     deploy: () => setDeployment(id, true),
     pull: () => setDeployment(id, false),
@@ -495,7 +586,11 @@ document.addEventListener("click", e => {
 
 document.addEventListener("change", e => {
   const t = e.target;
-  if (t.matches("input[type=file][data-id]")) { const f = t.files[0]; t.value = ""; uploadFile(t.dataset.id, f); }
+  if (t.matches("input[type=file][data-id]")) {
+    const file = t.files[0];
+    t.value = "";
+    uploadFile(t.dataset.id, file);
+  }
 });
 
 $("addBtn").addEventListener("click", () => openForm(null));
@@ -508,10 +603,13 @@ $("viewBtn").addEventListener("click", () => {
   $("viewBtn").textContent = view === "cards" ? "Table view" : "Card view";
   render();
 });
-$("resetBtn").addEventListener("click", () => { buildInitial(); render(); });
 
-buildInitial();
-render();
+/* ---------- Start ---------- */
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) showApp();
+  else $("login").hidden = false;
+})();
 </script>
 </body>
 </html>
