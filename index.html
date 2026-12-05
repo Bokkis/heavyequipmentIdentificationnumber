@@ -303,8 +303,19 @@ async function submitForm() {
 }
 
 async function setDeployment(id, deployed) {
-  const { error } = await sb.from("equipment")
-    .update({ deployed, deployed_at: deployed ? nowIso() : null, updated_at: nowIso() }).eq("id", id);
+  const u = units.get(id);
+  let patch;
+  if (deployed) {
+    // Rented out again: ask where it goes
+    const site = prompt(`Saan ide-deploy ang ${id}? (site / job)`, u.deployed_to || "");
+    if (site === null) return;
+    patch = { deployed: true, deployed_to: site.trim(), deployed_at: nowIso() };
+  } else {
+    // Returned: mark the pull-out date and make it available again
+    if (!confirm(`I-pull out ang ${id} ngayon? Magiging Available ulit ito.`)) return;
+    patch = { deployed: false, pulled_out_at: nowIso() };
+  }
+  const { error } = await sb.from("equipment").update({ ...patch, updated_at: nowIso() }).eq("id", id);
   if (error) return fail(error);
   await loadAll();
 }
@@ -430,8 +441,8 @@ function cardHTML(u) {
        <button class="primary" data-act="upload" data-id="${u.id}">⬆ Upload file</button>`;
 
   const unitBtns = `${u.deployed
-      ? `<button data-act="pull" data-id="${u.id}">↩ Pulled out</button>`
-      : `<button class="primary" data-act="deploy" data-id="${u.id}">🚜 Deploy</button>`}
+      ? `<button data-act="pull" data-id="${u.id}">↩ Pull out (returned today)</button>`
+      : `<button class="primary" data-act="deploy" data-id="${u.id}">🚜 Deploy (rented out)</button>`}
     <button data-act="edit" data-id="${u.id}">✏ Edit</button>`;
 
   return `
@@ -457,6 +468,7 @@ function cardHTML(u) {
         <div class="bigid">${esc(u.id)}</div>
         ${pill}
         ${u.deployed && u.deployed_at ? `<small style="margin:0">Deployed on ${fmt(u.deployed_at)}</small>` : ""}
+        ${!u.deployed && u.pulled_out_at ? `<small style="margin:0">Pulled out on ${fmt(u.pulled_out_at)}</small>` : ""}
       </div>
     </div>
     <div class="sheet-foot">
@@ -531,8 +543,6 @@ function render() {
     const hasFile = !!u.file && !u.file.archived;
     if (state.status === "available" && u.deployed) return false;
     if (state.status === "deployed" && !u.deployed) return false;
-    if (state.status === "has-file" && !hasFile) return false;
-    if (state.status === "no-file" && hasFile) return false;
     return true;
   };
   const list = all.filter(matches);
@@ -545,7 +555,7 @@ function render() {
   const types = [...new Set(all.map(u => u.type).filter(Boolean))].sort();
   $("typeSel").innerHTML = `<option value="">All types (${all.length})</option>` +
     types.map(t => `<option value="${esc(t)}" ${state.type === t ? "selected" : ""}>${esc(t)} (${all.filter(u => u.type === t).length})</option>`).join("");
-  const statusOpts = [["all", "All units"], ["available", "Available only"], ["deployed", "Deployed only"], ["has-file", "With TPI file"], ["no-file", "Without TPI file"]];
+  const statusOpts = [["all", "All units"], ["available", "Available only"], ["deployed", "Deployed (rented out)"]];
   $("statusSel").innerHTML = statusOpts.map(([val, l]) => `<option value="${val}" ${state.status === val ? "selected" : ""}>${l}</option>`).join("");
 
   const tableMode = view === "table";
